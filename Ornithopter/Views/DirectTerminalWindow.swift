@@ -1,9 +1,10 @@
 //
-//  SerialTerminalWindow.swift
+//  DirectTerminalWindow.swift
 //  Ornithopter
 //
-//  A single-terminal window for a serial device: no tabs, splits or file
-//  explorer. Kept separate from the SSH window code.
+//  A single-terminal window for connections the app makes itself (serial
+//  devices and Telnet/raw TCP): no tabs, splits or file explorer. Kept
+//  separate from the SSH window code.
 //
 
 import AppKit
@@ -14,19 +15,27 @@ import SwiftUI
 import SwiftTerm
 #endif
 
-enum SerialSessionWindowManager {
+/// What the session needs from a serial port or network connection.
+nonisolated protocol DirectConnection: AnyObject, Sendable {
+    func write(_ bytes: [UInt8])
+    func sendBreak()
+    func resize(columns: Int, rows: Int)
+    func close()
+}
+
+enum DirectTerminalWindowManager {
     private static var windowsByProfile: [ServerProfile.ID: NSWindow] = [:]
     private static var closeObservers: [ServerProfile.ID: NSObjectProtocol] = [:]
 
-    /// One window per device profile: the device can only be opened once.
+    /// One window per profile (a serial device can only be opened once).
     static func open(profile: ServerProfile) {
         if let window = windowsByProfile[profile.id] {
             window.makeKeyAndOrderFront(nil)
             return
         }
 
-        let session = SerialSession(profile: profile)
-        let controller = NSHostingController(rootView: SerialConnectionView(session: session))
+        let session = DirectTerminalSession(profile: profile)
+        let controller = NSHostingController(rootView: DirectTerminalView(session: session))
         let window = NSWindow(contentViewController: controller)
         window.isReleasedWhenClosed = false
         window.title = profile.displayName
@@ -56,7 +65,7 @@ enum SerialSessionWindowManager {
 }
 
 @MainActor
-final class SerialSession: ObservableObject {
+final class DirectTerminalSession: ObservableObject {
     enum State: Equatable {
         case connecting
         case connected
@@ -65,8 +74,11 @@ final class SerialSession: ObservableObject {
 
     @Published private(set) var state = State.disconnected(nil)
     let profile: ServerProfile
-    private var port: SerialPort?
+    private var connection: DirectConnection?
     private var generation = 0
+    private var serverEchoes = false
+    private var columns = 80
+    private var rows = 24
     /// Output that arrives before the terminal view exists.
     private var pendingOutput: [UInt8] = []
 
@@ -86,37 +98,98 @@ final class SerialSession: ObservableObject {
 
     var isConnected: Bool { state == .connected }
 
+    /// Device name or host:port for the header.
+    var title: String {
+        switch profile.kind {
+        case .serial:
+            return profile.serial.deviceName.isEmpty ? profile.displayName : profile.serial.deviceName
+        case .telnet:
+            return profile.telnet.address
+        case .ssh:
+            return profile.displayName
+        }
+    }
+
+    /// "115200 8N1", "Telnet" or "Raw TCP".
+    var detail: String {
+        switch profile.kind {
+        case .serial: return profile.serial.summary
+        case .telnet: return profile.telnet.mode == .telnet ? "Telnet" : "Raw TCP"
+        case .ssh: return "SSH"
+        }
+    }
+
+    var supportsBreak: Bool {
+        switch profile.kind {
+        case .serial: return true
+        case .telnet: return profile.telnet.mode == .telnet
+        case .ssh: return false
+        }
+    }
+
+    /// Serial and raw TCP follow the setting; Telnet echoes locally unless
+    /// the server agreed to echo.
+    private var echoesLocally: Bool {
+        switch profile.kind {
+        case .serial: return profile.serial.localEcho
+        case .telnet: return profile.telnet.mode == .raw ? profile.telnet.localEcho : !serverEchoes
+        case .ssh: return false
+        }
+    }
+
     func connect() {
-        closePort()
-        generation += 1
+        closeConnection()
         let generation = generation
         state = .connecting
+        serverEchoes = false
 
-        do {
-            port = try SerialPort.open(
-                path: profile.serial.devicePath,
-                settings: profile.serial,
-                onData: { [weak self] bytes in
-                    DispatchQueue.main.async { self?.received(bytes, generation: generation) }
-                },
-                onClose: { [weak self] error in
-                    DispatchQueue.main.async { self?.portClosed(error, generation: generation) }
-                }
+        let onData: @Sendable ([UInt8]) -> Void = { [weak self] bytes in
+            DispatchQueue.main.async { self?.received(bytes, generation: generation) }
+        }
+        let onClose: @Sendable (Error?) -> Void = { [weak self] error in
+            DispatchQueue.main.async { self?.connectionClosed(error, generation: generation) }
+        }
+
+        switch profile.kind {
+        case .serial:
+            do {
+                connection = try SerialPort.open(path: profile.serial.devicePath, settings: profile.serial, onData: onData, onClose: onClose)
+                state = .connected
+            } catch {
+                connection = nil
+                state = .disconnected(error.localizedDescription)
+            }
+        case .telnet:
+            connection = TelnetConnection.open(
+                settings: profile.telnet,
+                columns: columns,
+                rows: rows,
+                callbacks: .init(
+                    onReady: { [weak self] in
+                        DispatchQueue.main.async { self?.connectionReady(generation: generation) }
+                    },
+                    onData: onData,
+                    onClose: onClose,
+                    onServerEchoChange: { [weak self] echoes in
+                        DispatchQueue.main.async {
+                            guard let self, generation == self.generation else { return }
+                            self.serverEchoes = echoes
+                        }
+                    }
+                )
             )
-            state = .connected
-        } catch {
-            port = nil
-            state = .disconnected(error.localizedDescription)
+        case .ssh:
+            state = .disconnected(nil)
         }
     }
 
     func disconnect() {
-        closePort()
+        closeConnection()
         state = .disconnected(nil)
     }
 
     func sendBreak() {
-        port?.sendBreak()
+        connection?.sendBreak()
     }
 
     func clearScreen() {
@@ -124,14 +197,26 @@ final class SerialSession: ObservableObject {
         output(Array("\u{1b}[2J\u{1b}[3J\u{1b}[H".utf8))
     }
 
+    func resize(columns: Int, rows: Int) {
+        guard columns > 0, rows > 0, columns != self.columns || rows != self.rows else { return }
+        self.columns = columns
+        self.rows = rows
+        connection?.resize(columns: columns, rows: rows)
+    }
+
     func send(_ data: ArraySlice<UInt8>) {
-        guard let port, isConnected else {
+        guard let connection, isConnected else {
             NSSound.beep()
             return
         }
 
-        port.write(profile.serial.translatingReturn(data))
-        if profile.serial.localEcho {
+        switch profile.kind {
+        case .serial: connection.write(profile.serial.translatingReturn(data))
+        case .telnet: connection.write(profile.telnet.translatingReturn(data))
+        case .ssh: return
+        }
+
+        if echoesLocally {
             output(Self.echo(for: data))
         }
     }
@@ -150,10 +235,16 @@ final class SerialSession: ObservableObject {
         return result
     }
 
-    private func closePort() {
+    /// Invalidates callbacks from the previous connection.
+    private func closeConnection() {
         generation += 1
-        port?.close()
-        port = nil
+        connection?.close()
+        connection = nil
+    }
+
+    private func connectionReady(generation: Int) {
+        guard generation == self.generation else { return }
+        state = .connected
     }
 
     private func received(_ bytes: [UInt8], generation: Int) {
@@ -161,9 +252,9 @@ final class SerialSession: ObservableObject {
         output(bytes)
     }
 
-    private func portClosed(_ error: Error?, generation: Int) {
+    private func connectionClosed(_ error: Error?, generation: Int) {
         guard generation == self.generation else { return }
-        port = nil
+        connection = nil
         state = .disconnected(error?.localizedDescription)
     }
 
@@ -178,8 +269,8 @@ final class SerialSession: ObservableObject {
     }
 }
 
-struct SerialConnectionView: View {
-    @ObservedObject var session: SerialSession
+struct DirectTerminalView: View {
+    @ObservedObject var session: DirectTerminalSession
 
     var body: some View {
         VStack(spacing: 0) {
@@ -188,11 +279,11 @@ struct SerialConnectionView: View {
                     .fill(statusColor)
                     .frame(width: 8, height: 8)
 
-                Text(verbatim: session.profile.serial.deviceName.isEmpty ? session.profile.displayName : session.profile.serial.deviceName)
+                Text(verbatim: session.title)
                     .font(.callout.weight(.semibold))
                     .lineLimit(1)
 
-                Text(verbatim: session.profile.serial.summary)
+                Text(verbatim: session.detail)
                     .font(.callout.monospacedDigit())
                     .foregroundStyle(.secondary)
 
@@ -204,9 +295,11 @@ struct SerialConnectionView: View {
 
                 Spacer(minLength: 8)
 
-                Button("Send Break") { session.sendBreak() }
-                    .disabled(!session.isConnected)
-                    .help("Send a serial break signal")
+                if session.supportsBreak {
+                    Button("Send Break") { session.sendBreak() }
+                        .disabled(!session.isConnected)
+                        .help("Send a break signal")
+                }
 
                 Button("Clear") { session.clearScreen() }
 
@@ -226,7 +319,7 @@ struct SerialConnectionView: View {
 
             Divider()
 
-            SerialTerminalRepresentable(session: session)
+            DirectTerminalRepresentable(session: session)
         }
         .frame(minWidth: 480, minHeight: 260)
     }
@@ -256,8 +349,8 @@ struct SerialConnectionView: View {
 
 #if canImport(SwiftTerm)
 
-private struct SerialTerminalRepresentable: NSViewRepresentable {
-    let session: SerialSession
+private struct DirectTerminalRepresentable: NSViewRepresentable {
+    let session: DirectTerminalSession
 
     func makeCoordinator() -> Coordinator {
         Coordinator(session: session)
@@ -285,9 +378,9 @@ private struct SerialTerminalRepresentable: NSViewRepresentable {
     }
 
     final class Coordinator: NSObject, TerminalViewDelegate {
-        var session: SerialSession
+        var session: DirectTerminalSession
 
-        init(session: SerialSession) {
+        init(session: DirectTerminalSession) {
             self.session = session
         }
 
@@ -295,7 +388,10 @@ private struct SerialTerminalRepresentable: NSViewRepresentable {
             session.send(data)
         }
 
-        func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {}
+        func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
+            session.resize(columns: newCols, rows: newRows)
+        }
+
         func setTerminalTitle(source: TerminalView, title: String) {}
         func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
         func scrolled(source: TerminalView, position: Double) {}
@@ -305,8 +401,8 @@ private struct SerialTerminalRepresentable: NSViewRepresentable {
 
 #else
 
-private struct SerialTerminalRepresentable: View {
-    let session: SerialSession
+private struct DirectTerminalRepresentable: View {
+    let session: DirectTerminalSession
 
     var body: some View {
         ContentUnavailableView("SwiftTerm Not Linked", systemImage: "terminal")

@@ -25,6 +25,7 @@ struct ServerProfile: Identifiable, Codable, Equatable {
     var notes: String
     var kind: ConnectionKind
     var serial: SerialSettings
+    var telnet: TelnetSettings
 
     init(
         id: UUID = UUID(),
@@ -45,7 +46,8 @@ struct ServerProfile: Identifiable, Codable, Equatable {
         tags: [String] = [],
         notes: String = "",
         kind: ConnectionKind = .ssh,
-        serial: SerialSettings = SerialSettings()
+        serial: SerialSettings = SerialSettings(),
+        telnet: TelnetSettings = TelnetSettings()
     ) {
         self.id = id
         self.name = name
@@ -66,6 +68,7 @@ struct ServerProfile: Identifiable, Codable, Equatable {
         self.notes = notes
         self.kind = kind
         self.serial = serial
+        self.telnet = telnet
     }
 
     enum CodingKeys: String, CodingKey {
@@ -88,6 +91,7 @@ struct ServerProfile: Identifiable, Codable, Equatable {
         case notes
         case kind
         case serial
+        case telnet
     }
 
     init(from decoder: Decoder) throws {
@@ -113,6 +117,7 @@ struct ServerProfile: Identifiable, Codable, Equatable {
         // Profiles saved before serial support are SSH profiles.
         kind = try container.decodeIfPresent(ConnectionKind.self, forKey: .kind) ?? .ssh
         serial = try container.decodeIfPresent(SerialSettings.self, forKey: .serial) ?? SerialSettings()
+        telnet = try container.decodeIfPresent(TelnetSettings.self, forKey: .telnet) ?? TelnetSettings()
     }
 
     nonisolated var displayName: String {
@@ -134,7 +139,8 @@ struct ServerProfile: Identifiable, Codable, Equatable {
             username,
             tags.joined(separator: " "),
             notes,
-            serial.devicePath
+            serial.devicePath,
+            telnet.host
         ]
         .joined(separator: " ")
         .lowercased()

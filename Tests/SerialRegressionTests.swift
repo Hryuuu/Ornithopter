@@ -59,8 +59,8 @@ struct SerialRegressionTests {
         expect(settings.translatingReturn(typed) == Array("ls\r\n".utf8), "Return can send CR+LF")
         expect(settings.translatingReturn(Array("a\nb".utf8)[...]) == Array("a\nb".utf8), "Only CR is translated")
 
-        expect(SerialSession.echo(for: Array("a\r".utf8)[...]) == Array("a\r\n".utf8), "Local echo starts a new line on Return")
-        expect(SerialSession.echo(for: [0x7f][...]) == [0x08, 0x20, 0x08], "Local echo erases on Delete")
+        expect(DirectTerminalSession.echo(for: Array("a\r".utf8)[...]) == Array("a\r\n".utf8), "Local echo starts a new line on Return")
+        expect(DirectTerminalSession.echo(for: [0x7f][...]) == [0x08, 0x20, 0x08], "Local echo erases on Delete")
     }
 
     nonisolated final class Events: @unchecked Sendable {

@@ -9,6 +9,7 @@ export SWIFT_MODULECACHE_PATH="$test_build_dir/swift-cache"
 xcrun swiftc -swift-version 5 -default-isolation MainActor -parse-as-library \
     Ornithopter/Models/ServerProfile.swift \
     Ornithopter/Models/SerialSettings.swift \
+    Ornithopter/Models/TelnetSettings.swift \
     Ornithopter/Models/RemoteFileItem.swift \
     Ornithopter/Models/AppPreferences.swift \
     Ornithopter/Services/SSHCommandBuilder.swift \

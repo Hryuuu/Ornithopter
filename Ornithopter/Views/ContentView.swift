@@ -65,19 +65,16 @@ struct ContentView: View {
                     .listStyle(.sidebar)
                     .contextMenu(forSelectionType: ServerProfile.ID.self) { ids in
                         if let profile = profile(for: ids) {
-                            Button {
+                            // Text only, like the file explorer's context menu.
+                            Button("Connect") {
                                 connect(profile)
-                            } label: {
-                                Label("Connect", systemImage: "terminal")
                             }
                             .disabled(!canConnect(profile))
 
                             Divider()
 
-                            Button(role: .destructive) {
+                            Button("Delete Server", role: .destructive) {
                                 confirmAndDelete(profile)
-                            } label: {
-                                Label("Delete Server", systemImage: "trash")
                             }
                         }
                     } primaryAction: { ids in
@@ -112,13 +109,20 @@ struct ContentView: View {
             .navigationSplitViewColumnWidth(min: 260, ideal: 320)
         } detail: {
             if let selectedProfile {
-                if selectedProfile.wrappedValue.kind == .serial {
+                switch selectedProfile.wrappedValue.kind {
+                case .serial:
                     SerialProfileDetailView(
                         profile: selectedProfile,
                         connectAction: connect,
                         deleteAction: { confirmAndDelete(selectedProfile.wrappedValue) }
                     )
-                } else {
+                case .telnet:
+                    TelnetProfileDetailView(
+                        profile: selectedProfile,
+                        connectAction: connect,
+                        deleteAction: { confirmAndDelete(selectedProfile.wrappedValue) }
+                    )
+                case .ssh:
                     ServerDetailView(
                         profile: selectedProfile,
                         connectAction: connect,
@@ -126,7 +130,7 @@ struct ContentView: View {
                     )
                 }
             } else {
-                EmptySelectionView(addSSH: addProfile, addSerial: addSerialProfile)
+                EmptySelectionView(addSSH: addProfile, addSerial: addSerialProfile, addTelnet: addTelnetProfile)
             }
         }
         .frame(minWidth: 760, minHeight: 460)
@@ -142,6 +146,7 @@ struct ContentView: View {
             ToolbarItem(placement: .navigation) {
                 Menu {
                     Button("SSH Server", action: addProfile)
+                    Button("Telnet Server", action: addTelnetProfile)
                     Button("Serial Device", action: addSerialProfile)
                 } label: {
                     Image(systemName: "plus")
@@ -172,6 +177,13 @@ struct ContentView: View {
         scrollTarget = profile.id
     }
 
+    private func addTelnetProfile() {
+        let profile = store.addTelnetProfile()
+        searchText = ""
+        selection = profile.id
+        scrollTarget = profile.id
+    }
+
     private func addSerialProfile() {
         // Preselect a USB serial adapter when one is plugged in.
         let devicePath = SerialDeviceList.devicePaths().first { $0.localizedCaseInsensitiveContains("usb") } ?? ""
@@ -187,8 +199,10 @@ struct ContentView: View {
     }
 
     private func canConnect(_ profile: ServerProfile) -> Bool {
-        if profile.kind == .serial {
-            return !profile.serial.devicePath.isEmpty
+        switch profile.kind {
+        case .serial: return !profile.serial.devicePath.isEmpty
+        case .telnet: return !profile.telnet.trimmedHost.isEmpty
+        case .ssh: break
         }
         return !profile.host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !profile.username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -234,8 +248,8 @@ struct ContentView: View {
     }
 
     private func connect(_ profile: ServerProfile) {
-        if profile.kind == .serial {
-            SerialSessionWindowManager.open(profile: profile)
+        if profile.kind == .serial || profile.kind == .telnet {
+            DirectTerminalWindowManager.open(profile: profile)
             store.markConnected(profile)
             return
         }
@@ -360,6 +374,11 @@ private struct ServerRow: View {
                 ? NSLocalizedString("Device not set", comment: "")
                 : "\(profile.serial.deviceName) · \(profile.serial.baudRate)"
         }
+        if profile.kind == .telnet {
+            return profile.telnet.trimmedHost.isEmpty
+                ? NSLocalizedString("Host not set", comment: "")
+                : profile.telnet.address
+        }
         return profile.host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? NSLocalizedString("Host not set", comment: "")
             : profile.destination
@@ -433,7 +452,7 @@ private struct ServerDetailView: View {
                         HStack {
                             TextField("Username", text: $profile.username)
                             Stepper(value: $profile.port, in: 1...65535) {
-                                TextField("Port", value: clampedPort, format: .number.grouping(.never))
+                                TextField("Port", value: clampedPort, format: .number)
                                     .frame(width: 96)
                             }
                         }
@@ -673,10 +692,7 @@ private struct DetailHeader: View {
                 Button {
                     connectAction(profile)
                 } label: {
-                    Label("Connect", systemImage: "terminal")
-                        .font(.title3.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
+                    ConnectButtonLabel(systemImage: "terminal")
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
@@ -684,6 +700,25 @@ private struct DetailHeader: View {
                 .help(canConnect ? "Connect to server" : "Enter host and username to connect")
             }
         }
+    }
+}
+
+/// The Connect button's label on every profile screen. The icon differs per
+/// connection type, so its box and the button's minimum width are fixed to
+/// keep the button the same size.
+struct ConnectButtonLabel: View {
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: systemImage)
+                .frame(width: 24, height: 20)
+            Text("Connect")
+        }
+        .font(.title3.weight(.semibold))
+        .frame(minWidth: 120)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
     }
 }
 
@@ -771,6 +806,7 @@ struct TagEditor: View {
 private struct EmptySelectionView: View {
     let addSSH: () -> Void
     let addSerial: () -> Void
+    let addTelnet: () -> Void
 
     var body: some View {
         ContentUnavailableView {
@@ -780,6 +816,7 @@ private struct EmptySelectionView: View {
         } actions: {
             Menu {
                 Button("SSH Server", action: addSSH)
+                Button("Telnet Server", action: addTelnet)
                 Button("Serial Device", action: addSerial)
             } label: {
                 Label("Add Server", systemImage: "plus")

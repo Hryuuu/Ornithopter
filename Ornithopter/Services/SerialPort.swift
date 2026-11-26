@@ -8,7 +8,7 @@ import Foundation
 
 /// A serial device opened with termios. All I/O runs on a private queue;
 /// `onData` and `onClose` are called on that queue.
-nonisolated final class SerialPort: @unchecked Sendable {
+nonisolated final class SerialPort: DirectConnection, @unchecked Sendable {
     struct PortError: LocalizedError {
         let message: String
         var errorDescription: String? { message }
@@ -124,6 +124,9 @@ nonisolated final class SerialPort: @unchecked Sendable {
             }
         }
     }
+
+    /// Serial lines have no window size.
+    func resize(columns: Int, rows: Int) {}
 
     func sendBreak() {
         queue.async { [self] in

@@ -8,6 +8,7 @@ import Foundation
 nonisolated enum ConnectionKind: String, Codable, Sendable {
     case ssh
     case serial
+    case telnet
 }
 
 /// Line settings for a serial device profile. Defaults match the most common

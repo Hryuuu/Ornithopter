@@ -209,10 +209,7 @@ struct SerialProfileDetailView: View {
             Button {
                 connectAction(profile)
             } label: {
-                Label("Connect", systemImage: "cable.connector")
-                    .font(.title3.weight(.semibold))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
+                ConnectButtonLabel(systemImage: "cable.connector")
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
@@ -246,7 +243,7 @@ struct SerialProfileDetailView: View {
     }
 }
 
-private struct SerialSettingRow<Content: View>: View {
+struct SerialSettingRow<Content: View>: View {
     let title: LocalizedStringKey
     let content: Content
 

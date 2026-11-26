@@ -87,6 +87,17 @@ final class ProfileStore: ObservableObject {
         return profile
     }
 
+    func addTelnetProfile() -> ServerProfile {
+        let profile = ServerProfile(
+            name: nextNewServerName(prefix: "New Telnet Server"),
+            host: "",
+            username: "",
+            kind: .telnet
+        )
+        profiles.insert(profile, at: 0)
+        return profile
+    }
+
     func update(_ profile: ServerProfile) {
         guard let index = profiles.firstIndex(where: { $0.id == profile.id }) else {
             return
