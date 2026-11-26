@@ -32,6 +32,7 @@ struct ExplorerRegressionTests {
     static func runChecks() async throws {
         setbuf(stdout, nil)
         try testListingParser()
+        testPasteCopyNames()
         try testLocalSFTP()
         testRequestVersions()
         testWidth()
@@ -45,6 +46,31 @@ struct ExplorerRegressionTests {
         print("Checking file promises...")
         try await testFilePromises()
         print("PASS: \(checks) explorer regression checks")
+    }
+
+    static func testPasteCopyNames() {
+        func name(_ value: String, keep: Bool = true, _ taken: Set<String> = []) -> String {
+            RemoteFileStore.copyName(for: value, keepingExtension: keep, avoiding: taken)
+        }
+        expect(name("report.txt") == "report_copy.txt", "File copy keeps its extension")
+        expect(name("report.txt", ["report_copy.txt"]) == "report_copy2.txt", "Existing copy gets a number")
+        expect(name("report.txt", ["report_copy.txt", "report_copy2.txt"]) == "report_copy3.txt", "Numbers keep increasing")
+        expect(name("Makefile") == "Makefile_copy", "No extension")
+        expect(name(".env") == ".env_copy", "Dotfile without extension")
+        expect(name("release.1", keep: false) == "release.1_copy", "Folders never split an extension")
+        expect(name("한글 🪽.txt") == "한글 🪽_copy.txt", "Unicode names")
+
+        let file = RemoteFileItem(name: "a.txt", path: "docs/a.txt", isDirectory: false)
+        let folder = RemoteFileItem(name: "src", path: "docs/src", isDirectory: true)
+        let other = RemoteFileItem(name: "b.txt", path: "elsewhere/b.txt", isDirectory: false)
+        let same = try? RemoteFileStore.pasteTargetNames(for: [file, file, folder], in: "docs", existingNames: ["a.txt", "src", "a_copy.txt"])
+        expect(same == ["a_copy2.txt", "a_copy3.txt", "src_copy"], "Same-folder paste creates distinct copies")
+        let root = RemoteFileItem(name: "top.md", path: "top.md", isDirectory: false)
+        expect((try? RemoteFileStore.pasteTargetNames(for: [root], in: ".", existingNames: ["top.md"])) == ["top_copy.md"], "Home folder paste")
+        expect((try? RemoteFileStore.pasteTargetNames(for: [other], in: "docs", existingNames: [])) == ["b.txt"], "Other folders keep the name")
+        expect((try? RemoteFileStore.pasteTargetNames(for: [other], in: "docs", existingNames: ["b.txt"])) == nil, "Other-folder conflicts still fail")
+        let otherTwin = RemoteFileItem(name: "a.txt", path: "elsewhere/a.txt", isDirectory: false)
+        expect((try? RemoteFileStore.pasteTargetNames(for: [file, otherTwin], in: "docs", existingNames: ["a.txt"])) == nil, "A copied name cannot clash with an existing item")
     }
 
     static func testListingParser() throws {

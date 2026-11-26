@@ -707,19 +707,20 @@ final class RemoteFileStore: ObservableObject {
 
         Task.detached { [profile, sessionPassword] in
             let result: Result<Void, RemoteFileError>
+            var targetNames: [String] = []
             switch Self.loadDirectory(profile: profile, path: destinationDirectory, password: sessionPassword) {
             case .success(let remoteItems):
-                let copiedNames = itemsToPaste.map(\.name)
-                if let duplicateName = Self.firstDuplicateName(copiedNames) {
-                    result = .failure(RemoteFileError(message: Self.localizedFormat("Multiple copied items are named %@.", duplicateName)))
-                } else if let existingName = copiedNames.first(where: { name in remoteItems.contains { $0.name == name } }) {
-                    result = .failure(RemoteFileError(message: Self.localizedFormat("An item named %@ already exists.", existingName)))
-                } else {
-                    result = Self.copyItems(itemsToPaste, to: destinationDirectory, profile: profile, password: sessionPassword)
+                do {
+                    let names = try Self.pasteTargetNames(for: itemsToPaste, in: destinationDirectory, existingNames: Set(remoteItems.map(\.name)))
+                    targetNames = names
+                    result = Self.copyItems(itemsToPaste, to: destinationDirectory, names: names, profile: profile, password: sessionPassword)
+                } catch {
+                    result = .failure(RemoteFileError(message: error.localizedDescription))
                 }
             case .failure(let error):
                 result = .failure(error)
             }
+            let pastedNames = targetNames
 
             await MainActor.run {
                 self.uploadingPaths.remove(destinationDirectory)
@@ -727,7 +728,7 @@ final class RemoteFileStore: ObservableObject {
                 switch result {
                 case .success:
                     self.status = itemsToPaste.count == 1
-                        ? Self.localizedFormat("Pasted %@", itemsToPaste[0].name)
+                        ? Self.localizedFormat("Pasted %@", pastedNames.first ?? itemsToPaste[0].name)
                         : Self.localizedFormat("Pasted %d items", itemsToPaste.count)
                     self.reloadAfterUpload(to: destinationDirectory)
                 case .failure(let error):
@@ -2056,13 +2057,56 @@ final class RemoteFileStore: ObservableObject {
         try? FileManager.default.removeItem(at: url)
     }
 
-    private nonisolated static func copyItems(_ items: [RemoteFileItem], to remoteDirectory: String, profile: ServerProfile, password: String?) -> Result<Void, RemoteFileError> {
+    /// Target names for a paste. An item pasted back into its own folder gets
+    /// a "_copy" name; items from elsewhere keep their name and must not clash.
+    nonisolated static func pasteTargetNames(for items: [RemoteFileItem], in destination: String, existingNames: Set<String>) throws -> [String] {
+        var taken = existingNames
+        var names: [String] = []
+        for item in items {
+            let name: String
+            if parentPath(item.path) == destination {
+                name = copyName(for: item.name, keepingExtension: !item.isBrowsableDirectory, avoiding: taken)
+            } else if names.contains(item.name) {
+                throw RemoteFileError(message: localizedFormat("Multiple copied items are named %@.", item.name))
+            } else if taken.contains(item.name) {
+                throw RemoteFileError(message: localizedFormat("An item named %@ already exists.", item.name))
+            } else {
+                name = item.name
+            }
+            taken.insert(name)
+            names.append(name)
+        }
+        return names
+    }
+
+    /// "report.txt" -> "report_copy.txt", then "report_copy2.txt", ...
+    /// Folders and names without an extension get the suffix at the end.
+    nonisolated static func copyName(for name: String, keepingExtension: Bool, avoiding taken: Set<String>) -> String {
+        let pathExtension = keepingExtension ? (name as NSString).pathExtension : ""
+        let base = pathExtension.isEmpty ? name : (name as NSString).deletingPathExtension
+        let suffix = pathExtension.isEmpty ? "" : "." + pathExtension
+        var number = 1
+        while true {
+            let candidate = base + (number == 1 ? "_copy" : "_copy\(number)") + suffix
+            if !taken.contains(candidate) {
+                return candidate
+            }
+            number += 1
+        }
+    }
+
+    private nonisolated static func copyItems(_ items: [RemoteFileItem], to remoteDirectory: String, names: [String]? = nil, profile: ServerProfile, password: String?) -> Result<Void, RemoteFileError> {
+        let names = names ?? items.map(\.name)
+        let targets = names.map { joined(remoteDirectory, $0) }
         let requests: [FilePermissionPreflight.Request] = items.map { .init(path: $0.path, access: .read) }
             + [.init(path: remoteDirectory, access: .directory)]
-            + items.map { .init(path: joined(remoteDirectory, $0.name), access: .write) }
+            + targets.map { .init(path: $0, access: .write) }
         if case .failure(let error) = checkRemotePermissions(requests, profile: profile, password: password) { return .failure(error) }
-        return performItems(items, names: items.map(\.name)) { item in
-            let command = "cp -R -- \(shellQuoted(item.path)) \(shellQuoted(remoteDirectory))"
+        return performItems(Array(zip(items, targets)), names: names) { pair in
+            let (item, target) = pair
+            // The target never exists (checked above), so cp creates it with
+            // the new name instead of copying into an existing folder.
+            let command = "cp -R -- \(shellQuoted(item.path)) \(shellQuoted(target))"
             return runRemoteCommand(command, profile: profile, password: password, fallbackMessage: "Remote copy failed", overallTimeout: nil)
         }
     }
