@@ -31,11 +31,6 @@ TBD
 - Set baud rate, data bits, parity, stop bits, and flow control.
 - Send a break signal, and choose the Return key's line ending and local echo.
 
-### General
-
-- Add, reorder, and organize SSH, Telnet, and serial profiles in one list.
-- Localized into 19 languages in addition to English.
-
 ## License
 
 Ornithopter is released under the MIT License. See [LICENSE](LICENSE).
