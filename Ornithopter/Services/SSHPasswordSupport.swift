@@ -98,7 +98,6 @@ enum SSHPasswordKeychain {
             return nil
         }
 
-        migratePasswordAttributesIfNeeded(for: profile)
         guard let password = String(data: data, encoding: .utf8) else {
             return nil
         }
@@ -182,19 +181,6 @@ enum SSHPasswordKeychain {
 
     private static func notifyPasswordsChanged() {
         NotificationCenter.default.post(name: .ornithopterSavedSSHPasswordsDidChange, object: nil)
-    }
-
-    private static func migratePasswordAttributesIfNeeded(for profile: ServerProfile) {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: profile.id.uuidString
-        ]
-        let attributes: [String: Any] = [
-            kSecAttrAccessible as String: accessible
-        ]
-
-        SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
     }
 }
 
