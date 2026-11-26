@@ -1,1 +1,1 @@
-"NSLocalNetworkUsageDescription" = "Ornithopter maakt verbinding met Telnet-servers en apparaten in je lokale netwerk.";
+"NSLocalNetworkUsageDescription" = "Ornithopter maakt verbinding met SSH- en Telnet-servers en apparaten in je lokale netwerk.";

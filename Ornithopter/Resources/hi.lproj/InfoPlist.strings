@@ -1,1 +1,1 @@
-"NSLocalNetworkUsageDescription" = "Ornithopter आपके लोकल नेटवर्क के Telnet सर्वर और डिवाइस से कनेक्ट करता है।";
+"NSLocalNetworkUsageDescription" = "Ornithopter आपके लोकल नेटवर्क के SSH और Telnet सर्वर और डिवाइस से कनेक्ट करता है।";

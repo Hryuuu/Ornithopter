@@ -6,26 +6,15 @@
 import AppKit
 import Darwin
 import Foundation
-import NIOSSH
 
-/// The experimental in-app SSH client. Off by default; X11 sessions always
-/// use /usr/bin/ssh because the built-in client does not forward X11.
-enum BuiltinSSHSettings {
-    static let defaultsKey = "useBuiltinSSHClient"
-
-    static func shouldUse(for profile: ServerProfile) -> Bool {
-        UserDefaults.standard.bool(forKey: defaultsKey) && !profile.x11Forwarding
-    }
-}
-
-/// Prepares authentication offers, asking for key passphrases as needed.
+/// Prepares the credentials for a connection, asking for key passphrases as needed.
 enum BuiltinSSHAuthentication {
-    static func offers(for profile: ServerProfile, password: String?) -> Result<[NIOSSHUserAuthenticationOffer.Offer], BuiltinSSHSetupError> {
+    static func credentials(for profile: ServerProfile, password: String?) -> Result<[BuiltinSSHConnection.Credential], BuiltinSSHSetupError> {
         if profile.passwordAuthentication {
             guard let password, !password.isEmpty else {
                 return .failure(BuiltinSSHSetupError(message: "No password was entered."))
             }
-            return .success([.password(.init(password: password))])
+            return .success([.password(password)])
         }
 
         let home = realHomeDirectory()
@@ -34,35 +23,36 @@ enum BuiltinSSHAuthentication {
             ? SSHPrivateKeyLoader.defaultIdentityPaths(home: home).filter { FileManager.default.fileExists(atPath: $0) }
             : [expandHome(configured, home: home)]
 
-        var offers: [NIOSSHUserAuthenticationOffer.Offer] = []
+        // Like ssh: agent identities first, then key files.
+        var credentials: [BuiltinSSHConnection.Credential] = [.agent]
         var errors: [String] = []
         for path in paths {
             switch loadKey(at: path) {
-            case .success(let key): offers.append(.privateKey(.init(privateKey: key)))
+            case .success(let credential): credentials.append(credential)
             case .failure(let error): errors.append(error.message)
             case nil: break // The passphrase prompt was cancelled.
             }
         }
 
-        if offers.isEmpty {
-            let message = errors.first ?? (paths.isEmpty
-                ? "No private key found. Set a key file for this server or create ~/.ssh/id_ed25519."
-                : "No private key was loaded.")
-            return .failure(BuiltinSSHSetupError(message: message))
+        if credentials.count == 1, let error = errors.first,
+           ProcessInfo.processInfo.environment["SSH_AUTH_SOCK"] == nil {
+            return .failure(BuiltinSSHSetupError(message: error))
         }
-        return .success(offers)
+        return .success(credentials)
     }
 
-    private static func loadKey(at path: String) -> Result<NIOSSHPrivateKey, BuiltinSSHSetupError>? {
-        guard let text = try? String(contentsOfFile: path, encoding: .utf8) else {
+    private static func loadKey(at path: String) -> Result<BuiltinSSHConnection.Credential, BuiltinSSHSetupError>? {
+        guard let contents = FileManager.default.contents(atPath: path) else {
             return .failure(BuiltinSSHSetupError(message: "Cannot read private key \(path)."))
         }
 
+        let name = (path as NSString).abbreviatingWithTildeInPath
         var passphrase: String?
+        let text = String(decoding: contents, as: UTF8.self)
         if SSHPrivateKeyLoader.info(ofKeyText: text)?.isEncrypted == true {
             guard let result = SSHPasswordPrompter.requestPassword(
                 title: NSLocalizedString("Key Passphrase", comment: "Private key passphrase prompt title"),
-                message: String(format: NSLocalizedString("Enter the passphrase for %@.", comment: "Private key passphrase prompt message"), (path as NSString).abbreviatingWithTildeInPath),
+                message: String(format: NSLocalizedString("Enter the passphrase for %@.", comment: "Private key passphrase prompt message"), name),
                 confirmTitle: NSLocalizedString("Continue", comment: "Continue button"),
                 allowSaving: false,
                 saveByDefault: false
@@ -71,12 +61,7 @@ enum BuiltinSSHAuthentication {
             }
             passphrase = result.password
         }
-
-        do {
-            return .success(try SSHPrivateKeyLoader.load(path: path, passphrase: passphrase))
-        } catch {
-            return .failure(BuiltinSSHSetupError(message: error.localizedDescription))
-        }
+        return .success(.privateKey(name: name, contents: contents, passphrase: passphrase))
     }
 
     private static func expandHome(_ path: String, home: String) -> String {
@@ -99,15 +84,7 @@ struct BuiltinSSHSetupError: Error {
 
 /// Checks a server key against known_hosts, asking before trusting a new one.
 enum BuiltinSSHHostKeyVerifier {
-    static func verify(host: String, port: Int, key: NIOSSHPublicKey, completion: @escaping (Bool) -> Void) {
-        let parts = String(openSSHPublicKey: key).split(separator: " ")
-        guard parts.count >= 2 else {
-            completion(false)
-            return
-        }
-
-        let keyType = String(parts[0])
-        let keyBase64 = String(parts[1])
+    static func verify(host: String, port: Int, keyType: String, keyBase64: String, completion: @escaping (Bool) -> Void) {
         switch SSHKnownHosts.status(host: host, port: port, keyType: keyType, keyBase64: keyBase64) {
         case .trusted:
             completion(true)

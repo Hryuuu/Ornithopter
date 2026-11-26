@@ -7,13 +7,16 @@ zsh Tests/run-regressions.sh
 zsh Tests/run-explorer-regressions.sh
 ```
 
-The built-in SSH client has its own suite, a Swift package under `Tests/BuiltinSSH`
-that compiles the client sources against a local SwiftNIO SSH test server. It
-generates throwaway keys with `ssh-keygen` on each run and needs network access
-the first time to fetch the packages:
+The SSH client suite runs the libssh2 client against a real OpenSSH server:
+`/usr/sbin/sshd` as the current user on a random local port, with throwaway
+keys, its own authorized_keys and a temporary ssh-agent. X11 forwarding is
+checked against a fake X server; with `ORNITHOPTER_TEST_XQUARTZ=1` it also runs
+`xdpyinfo` against the running XQuartz. Password and keyboard-interactive
+logins need a root-run sshd and are not covered.
 
 ```sh
 zsh Tests/run-builtin-ssh-regressions.sh
+ORNITHOPTER_TEST_XQUARTZ=1 zsh Tests/run-builtin-ssh-regressions.sh
 ```
 
 The explorer suite uses a local SFTP subprocess and injected directory responses;

@@ -301,6 +301,3 @@
 "Host Key Changed" = "호스트 키 변경됨";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@의 키가 ~/.ssh/known_hosts에 저장된 키와 다릅니다. 서버를 다시 설치했거나 누군가 연결을 가로채고 있을 수 있습니다. 연결하려면 known_hosts에서 이전 키를 삭제하세요.";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "%@의 신원을 확인할 수 없습니다.\n\n%@ 키 지문:\n%@\n\n신뢰하면 키가 ~/.ssh/known_hosts에 저장됩니다.";
-"Use built-in SSH client" = "내장 SSH 클라이언트 사용";
-"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "실험적 기능입니다. 터미널 세션이 /usr/bin/ssh 없이 비밀번호나 Ed25519, RSA, ECDSA 키로 연결합니다. ~/.ssh/config와 ssh-agent는 사용하지 않으며, X11 포워딩을 켠 서버는 계속 /usr/bin/ssh를 사용합니다. 파일 탐색은 바뀌지 않습니다.";
-"Experimental" = "실험적 기능";

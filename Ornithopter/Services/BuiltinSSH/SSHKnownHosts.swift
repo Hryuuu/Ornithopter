@@ -62,6 +62,26 @@ nonisolated enum SSHKnownHosts {
         return sawDifferentKey ? .changed : .unknown
     }
 
+    /// Key types listed for a host, in file order, so the client can ask for those first.
+    static func keyTypes(host: String, port: Int) -> [String] {
+        let contents = [userFileURL, systemFileURL].compactMap { try? String(contentsOf: $0, encoding: .utf8) }
+        return keyTypes(host: host, port: port, contents: contents)
+    }
+
+    static func keyTypes(host: String, port: Int, contents: [String]) -> [String] {
+        let name = hostName(host: host, port: port)
+        var types: [String] = []
+        for text in contents {
+            for line in text.split(whereSeparator: \.isNewline) {
+                guard let entry = Entry(line: line), entry.marker == nil, entry.matches(name), !types.contains(entry.keyType) else {
+                    continue
+                }
+                types.append(entry.keyType)
+            }
+        }
+        return types
+    }
+
     static func entryLine(host: String, port: Int, keyType: String, keyBase64: String) -> String {
         "\(hostName(host: host, port: port)) \(keyType) \(keyBase64)"
     }

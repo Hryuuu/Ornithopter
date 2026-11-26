@@ -8,10 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		6B6A6C012FE4A10000A00001 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 6B6A6C002FE4A10000A00001 /* SwiftTerm */; };
-		7C1D5C012FE6B10000C00001 /* Citadel in Frameworks */ = {isa = PBXBuildFile; productRef = 7C1D5B012FE6B10000C00001 /* Citadel */; };
-		7C1D5C022FE6B10000C00001 /* NIOSSH in Frameworks */ = {isa = PBXBuildFile; productRef = 7C1D5B022FE6B10000C00001 /* NIOSSH */; };
-		7C1D5C032FE6B10000C00001 /* NIOCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7C1D5B032FE6B10000C00001 /* NIOCore */; };
-		7C1D5C042FE6B10000C00001 /* NIOPosix in Frameworks */ = {isa = PBXBuildFile; productRef = 7C1D5B042FE6B10000C00001 /* NIOPosix */; };
+		7C1D6C012FE6C10000D00001 /* CLibssh2 in Frameworks */ = {isa = PBXBuildFile; productRef = 7C1D6B012FE6C10000D00001 /* CLibssh2 */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -33,10 +30,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6B6A6C012FE4A10000A00001 /* SwiftTerm in Frameworks */,
-				7C1D5C012FE6B10000C00001 /* Citadel in Frameworks */,
-				7C1D5C022FE6B10000C00001 /* NIOSSH in Frameworks */,
-				7C1D5C032FE6B10000C00001 /* NIOCore in Frameworks */,
-				7C1D5C042FE6B10000C00001 /* NIOPosix in Frameworks */,
+				7C1D6C012FE6C10000D00001 /* CLibssh2 in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -86,10 +80,7 @@
 			name = Ornithopter;
 			packageProductDependencies = (
 				6B6A6C002FE4A10000A00001 /* SwiftTerm */,
-				7C1D5B012FE6B10000C00001 /* Citadel */,
-				7C1D5B022FE6B10000C00001 /* NIOSSH */,
-				7C1D5B032FE6B10000C00001 /* NIOCore */,
-				7C1D5B042FE6B10000C00001 /* NIOPosix */,
+				7C1D6B012FE6C10000D00001 /* CLibssh2 */,
 			);
 			productName = Ornithopter;
 			productReference = 4F9BABCA2FE3C753005C2C56 /* Ornithopter.app */;
@@ -140,9 +131,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				6B6A6BFF2FE4A10000A00001 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
-				7C1D5A012FE6B10000C00001 /* XCRemoteSwiftPackageReference "Citadel" */,
-				7C1D5A022FE6B10000C00001 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */,
-				7C1D5A032FE6B10000C00001 /* XCRemoteSwiftPackageReference "swift-nio" */,
+				7C1D6A012FE6C10000D00001 /* XCLocalSwiftPackageReference "Vendor/CLibssh2" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4F9BABCB2FE3C753005C2C56 /* Products */;
@@ -317,7 +306,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Ornithopter;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 H. Ryu. Licensed under the MIT License.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Ornithopter connects to Telnet servers and devices on your local network.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Ornithopter connects to SSH and Telnet servers and devices on your local network.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -355,7 +344,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Ornithopter;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 H. Ryu. Licensed under the MIT License.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Ornithopter connects to Telnet servers and devices on your local network.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Ornithopter connects to SSH and Telnet servers and devices on your local network.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -398,6 +387,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		7C1D6A012FE6C10000D00001 /* XCLocalSwiftPackageReference "Vendor/CLibssh2" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Vendor/CLibssh2;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		6B6A6BFF2FE4A10000A00001 /* XCRemoteSwiftPackageReference "SwiftTerm" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -407,57 +403,17 @@
 				revision = 6e5dcf293186032c4938e0966ccb6f110e281ce2;
 			};
 		};
-		7C1D5A012FE6B10000C00001 /* XCRemoteSwiftPackageReference "Citadel" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/orlandos-nl/Citadel.git";
-			requirement = {
-				kind = exactVersion;
-				version = 0.12.0;
-			};
-		};
-		7C1D5A022FE6B10000C00001 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Joannis/swift-nio-ssh.git";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.3.4;
-			};
-		};
-		7C1D5A032FE6B10000C00001 /* XCRemoteSwiftPackageReference "swift-nio" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-nio.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.81.0;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		7C1D6B012FE6C10000D00001 /* CLibssh2 */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CLibssh2;
+		};
 		6B6A6C002FE4A10000A00001 /* SwiftTerm */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 6B6A6BFF2FE4A10000A00001 /* XCRemoteSwiftPackageReference "SwiftTerm" */;
 			productName = SwiftTerm;
-		};
-		7C1D5B012FE6B10000C00001 /* Citadel */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7C1D5A012FE6B10000C00001 /* XCRemoteSwiftPackageReference "Citadel" */;
-			productName = Citadel;
-		};
-		7C1D5B022FE6B10000C00001 /* NIOSSH */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7C1D5A022FE6B10000C00001 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */;
-			productName = NIOSSH;
-		};
-		7C1D5B032FE6B10000C00001 /* NIOCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7C1D5A032FE6B10000C00001 /* XCRemoteSwiftPackageReference "swift-nio" */;
-			productName = NIOCore;
-		};
-		7C1D5B042FE6B10000C00001 /* NIOPosix */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7C1D5A032FE6B10000C00001 /* XCRemoteSwiftPackageReference "swift-nio" */;
-			productName = NIOPosix;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

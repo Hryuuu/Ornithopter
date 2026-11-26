@@ -1,1 +1,1 @@
-"NSLocalNetworkUsageDescription" = "Ornithopter 會連線到區域網路中的 Telnet 伺服器和裝置。";
+"NSLocalNetworkUsageDescription" = "Ornithopter 會連線到區域網路中的 SSH 和 Telnet 伺服器以及裝置。";

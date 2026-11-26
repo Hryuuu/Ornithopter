@@ -300,6 +300,3 @@
 "Host Key Changed" = "होस्ट कुंजी बदल गई";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@ की कुंजी ~/.ssh/known_hosts में सहेजी गई कुंजी से मेल नहीं खाती। हो सकता है सर्वर दोबारा इंस्टॉल किया गया हो, या कोई कनेक्शन को बीच में रोक रहा हो। कनेक्ट करने के लिए known_hosts से पुरानी कुंजी हटाएँ।";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "%@ की प्रामाणिकता की पुष्टि नहीं की जा सकती।\n\n%@ कुंजी फ़िंगरप्रिंट:\n%@\n\nविश्वास करने पर कुंजी ~/.ssh/known_hosts में सहेजी जाएगी।";
-"Use built-in SSH client" = "बिल्ट-इन SSH क्लाइंट का उपयोग करें";
-"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "प्रायोगिक। टर्मिनल सत्र /usr/bin/ssh के बिना, पासवर्ड या Ed25519, RSA या ECDSA कुंजी से कनेक्ट होते हैं। ~/.ssh/config और ssh-agent का उपयोग नहीं होता, और X11 फ़ॉरवर्डिंग वाले सर्वर अब भी /usr/bin/ssh का उपयोग करते हैं। फ़ाइल ब्राउज़िंग नहीं बदलती।";
-"Experimental" = "प्रायोगिक";

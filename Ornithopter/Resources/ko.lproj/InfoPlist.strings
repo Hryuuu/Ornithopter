@@ -1,1 +1,1 @@
-"NSLocalNetworkUsageDescription" = "Ornithopter가 로컬 네트워크의 Telnet 서버와 장치에 연결합니다.";
+"NSLocalNetworkUsageDescription" = "Ornithopter는 로컬 네트워크의 SSH, Telnet 서버와 장치에 연결합니다.";

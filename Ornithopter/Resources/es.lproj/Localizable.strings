@@ -300,6 +300,3 @@
 "Host Key Changed" = "La clave del host ha cambiado";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "La clave de %@ no coincide con la guardada en ~/.ssh/known_hosts. Es posible que el servidor se haya reinstalado o que alguien esté interceptando la conexión. Elimina la clave antigua de known_hosts para conectarte.";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "No se puede verificar la autenticidad de %@.\n\nHuella de la clave %@:\n%@\n\nSi confías en ella, la clave se guardará en ~/.ssh/known_hosts.";
-"Use built-in SSH client" = "Usar el cliente SSH integrado";
-"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "Experimental. Las sesiones de terminal se conectan sin /usr/bin/ssh, con una contraseña o una clave Ed25519, RSA o ECDSA. No se usan ~/.ssh/config ni ssh-agent, y los servidores con reenvío X11 siguen usando /usr/bin/ssh. La exploración de archivos no cambia.";
-"Experimental" = "Experimental";

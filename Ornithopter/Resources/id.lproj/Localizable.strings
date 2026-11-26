@@ -300,6 +300,3 @@
 "Host Key Changed" = "Kunci Host Berubah";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "Kunci %@ tidak cocok dengan kunci yang disimpan di ~/.ssh/known_hosts. Server mungkin telah diinstal ulang, atau seseorang mungkin menyadap koneksi. Hapus kunci lama dari known_hosts untuk terhubung.";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "Keaslian %@ tidak dapat dipastikan.\n\nSidik jari kunci %@:\n%@\n\nJika Anda memercayainya, kunci akan disimpan di ~/.ssh/known_hosts.";
-"Use built-in SSH client" = "Gunakan klien SSH bawaan";
-"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "Eksperimental. Sesi terminal terhubung tanpa /usr/bin/ssh, menggunakan kata sandi atau kunci Ed25519, RSA, atau ECDSA. ~/.ssh/config dan ssh-agent tidak digunakan, dan server dengan penerusan X11 tetap menggunakan /usr/bin/ssh. Penjelajahan file tidak berubah.";
-"Experimental" = "Eksperimental";

@@ -9,7 +9,6 @@ import OSLog
 import SwiftUI
 
 #if canImport(SwiftTerm)
-import NIOSSH
 import SwiftTerm
 #endif
 
@@ -25,10 +24,7 @@ final class TerminalSessionRuntime {
     private var isClosing = false
     private var didStart = false
     private var didReceiveTermination = false
-    private var nonRunningPollCount = 0
-    private var terminationPoller: DispatchSourceTimer?
-    private var askPassSession: SSHAskPassSession?
-    private var builtinConnection: BuiltinSSHConnection?
+    private var connection: BuiltinSSHConnection?
     private var onRunningChanged: ((Bool) -> Void)?
     private var onNormalExit: (() -> Void)?
     private var onUnexpectedExit: ((Int32) -> Void)?
@@ -41,10 +37,7 @@ final class TerminalSessionRuntime {
     }
 
     deinit {
-    #if canImport(SwiftTerm)
-        stopTerminationPoller()
-        stopAskPassSession()
-    #endif
+        connection?.close()
     }
 
     func prepareForAttachment() {
@@ -63,20 +56,16 @@ final class TerminalSessionRuntime {
         isClosing = true
         generation = UUID()
         coordinator?.stopMonitoring()
-        stopTerminationPoller()
-        stopAskPassSession()
-        stopBuiltinConnection()
+        stopConnection()
         (terminalView as? OrnithopterTerminalView)?.onFocus = nil
-        terminalView?.terminate()
         terminalView?.removeFromSuperview()
         terminalView = nil
         coordinator = nil
 #endif
     }
 
-    /// Closing a tab or window disconnects like closing a Terminal window:
-    /// the pty closes and ssh gets SIGTERM, so the remote shell receives SIGHUP.
-    /// Nothing is typed into whatever program is in the foreground.
+    /// Closing a tab or window disconnects the SSH session, so the remote
+    /// shell receives SIGHUP. Nothing is typed into the foreground program.
     func closeGracefully() {
         terminate()
     }
@@ -87,7 +76,6 @@ final class TerminalSessionRuntime {
         isClosing = false
         didStart = false
         didReceiveTermination = false
-        nonRunningPollCount = 0
     }
 
     func insertText(_ text: String) {
@@ -121,7 +109,7 @@ final class TerminalSessionRuntime {
     ) {
         self.terminalView = terminalView
 
-        guard !didStart else {
+        guard !didStart, let terminalView = terminalView as? OrnithopterTerminalView else {
             return
         }
 
@@ -129,98 +117,83 @@ final class TerminalSessionRuntime {
         generation = UUID()
         Self.logger.info("Starting SSH session \(self.generation)")
         didReceiveTermination = false
-        nonRunningPollCount = 0
         notifyRunningChanged(true)
 
-        if BuiltinSSHSettings.shouldUse(for: profile),
-           let terminalView = terminalView as? OrnithopterTerminalView {
-            startBuiltinSession(
-                terminalView: terminalView,
-                profile: profile,
-                password: sessionPassword,
-                startupCommand: startupCommand
-            )
-            return
-        }
-
-        askPassSession = SSHAskPassSession(password: sessionPassword)
-
-        terminalView.startProcess(
-            executable: "/usr/bin/ssh",
-            args: SSHCommandBuilder.sshArguments(for: profile, startupCommand: startupCommand),
-            environment: terminalEnvironment(),
-            execName: "ssh"
-        )
-        startTerminationPoller()
-    }
-
-    /// Runs the session over the built-in SSH client instead of /usr/bin/ssh.
-    /// The terminal view's input and size changes go to the connection.
-    private func startBuiltinSession(
-        terminalView: OrnithopterTerminalView,
-        profile: ServerProfile,
-        password: String?,
-        startupCommand: String?
-    ) {
         let generation = generation
         // Prompts must not run inside the SwiftUI update that attached the view.
         DispatchQueue.main.async { [weak self, weak terminalView] in
             guard let self, let terminalView, self.generation == generation, !self.isClosed else { return }
-
-            let offers: [NIOSSHUserAuthenticationOffer.Offer]
-            switch BuiltinSSHAuthentication.offers(for: profile, password: password) {
-            case .success(let value):
-                offers = value
-            case .failure(let error):
-                terminalView.feed(text: error.message + "\r\n")
-                self.processTerminated(exitCode: 255)
-                return
-            }
-
-            let host = profile.host.trimmingCharacters(in: .whitespacesAndNewlines)
-            let command = startupCommand?.trimmingCharacters(in: .whitespacesAndNewlines)
-            let terminal = terminalView.getTerminal()
-            let connection = BuiltinSSHConnection(
-                options: .init(
-                    host: host,
-                    port: profile.port,
-                    username: profile.username.trimmingCharacters(in: .whitespacesAndNewlines),
-                    command: command?.isEmpty == false ? command : nil,
-                    columns: terminal.cols,
-                    rows: terminal.rows
-                ),
-                offers: offers,
-                callbacks: .init(
-                    verifyHostKey: { key, completion in
-                        BuiltinSSHHostKeyVerifier.verify(host: host, port: profile.port, key: key, completion: completion)
-                    },
-                    onData: { [weak self, weak terminalView] bytes in
-                        guard let self, self.generation == generation, !self.isClosed else { return }
-                        terminalView?.feed(byteArray: bytes[...])
-                    },
-                    onExit: { [weak self, weak terminalView] status, message in
-                        guard let self, self.generation == generation, !self.isClosed else { return }
-                        if let message {
-                            terminalView?.feed(text: "\r\n" + message + "\r\n")
-                        }
-                        self.stopBuiltinConnection()
-                        self.processTerminated(exitCode: status)
-                    }
-                )
-            )
-
-            terminalView.directInput = { [weak connection] bytes in connection?.write(bytes) }
-            terminalView.onGridSizeChange = { [weak connection] columns, rows in
-                connection?.resize(columns: columns, rows: rows)
-            }
-            self.builtinConnection = connection
-            connection.start()
+            self.connect(terminalView: terminalView, profile: profile, password: sessionPassword, startupCommand: startupCommand)
         }
     }
 
-    private func stopBuiltinConnection() {
-        builtinConnection?.close()
-        builtinConnection = nil
+    /// Connects with libssh2. The terminal view's input and size changes go
+    /// to the connection, and its output is fed back to the view.
+    private func connect(terminalView: OrnithopterTerminalView, profile: ServerProfile, password: String?, startupCommand: String?) {
+        let credentials: [BuiltinSSHConnection.Credential]
+        switch BuiltinSSHAuthentication.credentials(for: profile, password: password) {
+        case .success(let value):
+            credentials = value
+        case .failure(let error):
+            terminalView.feed(text: error.message + "\r\n")
+            processTerminated(exitCode: 255)
+            return
+        }
+
+        var x11: X11Forwarding?
+        if profile.x11Forwarding {
+            let prepared = X11Forwarding.prepare(trusted: profile.x11TrustedForwarding)
+            x11 = prepared.forwarding
+            if let warning = prepared.warning {
+                terminalView.feed(text: warning + "\r\n")
+            }
+        }
+
+        let host = profile.host.trimmingCharacters(in: .whitespacesAndNewlines)
+        let command = startupCommand?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let terminal = terminalView.getTerminal()
+        let generation = generation
+        let connection = BuiltinSSHConnection(
+            options: .init(
+                host: host,
+                port: profile.port,
+                username: profile.username.trimmingCharacters(in: .whitespacesAndNewlines),
+                command: command?.isEmpty == false ? command : nil,
+                columns: terminal.cols,
+                rows: terminal.rows,
+                x11: x11
+            ),
+            credentials: credentials,
+            callbacks: .init(
+                verifyHostKey: { keyType, keyBase64, completion in
+                    BuiltinSSHHostKeyVerifier.verify(host: host, port: profile.port, keyType: keyType, keyBase64: keyBase64, completion: completion)
+                },
+                onData: { [weak self, weak terminalView] bytes in
+                    guard let self, self.generation == generation, !self.isClosed else { return }
+                    terminalView?.feed(byteArray: bytes[...])
+                },
+                onExit: { [weak self, weak terminalView] status, message in
+                    guard let self, self.generation == generation, !self.isClosed else { return }
+                    if let message {
+                        terminalView?.feed(text: "\r\n" + message + "\r\n")
+                    }
+                    self.stopConnection()
+                    self.processTerminated(exitCode: status)
+                }
+            )
+        )
+
+        terminalView.directInput = { [weak connection] bytes in connection?.write(bytes) }
+        terminalView.onGridSizeChange = { [weak connection] columns, rows in
+            connection?.resize(columns: columns, rows: rows)
+        }
+        self.connection = connection
+        connection.start()
+    }
+
+    private func stopConnection() {
+        connection?.close()
+        connection = nil
         (terminalView as? OrnithopterTerminalView)?.directInput = nil
         (terminalView as? OrnithopterTerminalView)?.onGridSizeChange = nil
     }
@@ -244,9 +217,7 @@ final class TerminalSessionRuntime {
         }
 
         didReceiveTermination = true
-        Self.logger.info("SSH session \(self.generation) terminated, status \(exitCode ?? -1)")
-        stopTerminationPoller()
-        stopAskPassSession()
+        Self.logger.info("SSH session \(self.generation) ended, status \(exitCode ?? -1)")
         notifyRunningChanged(false)
 
         guard !isClosing else {
@@ -284,54 +255,6 @@ final class TerminalSessionRuntime {
             self.onNormalExit?()
         }
     }
-
-    private func terminalEnvironment() -> [String] {
-        SSHProcessEnvironment.baseEnvironment()
-            .merging(askPassSession?.environment ?? [:]) { _, new in new }
-            .map { "\($0.key)=\($0.value)" }
-    }
-
-    fileprivate func stopAskPassSession() {
-        askPassSession?.stop()
-        askPassSession = nil
-    }
-
-    private func startTerminationPoller() {
-        stopTerminationPoller()
-
-        let poller = DispatchSource.makeTimerSource(queue: .main)
-        poller.schedule(deadline: .now() + 0.5, repeating: .milliseconds(500))
-        poller.setEventHandler { [weak self] in
-            self?.pollForMissedTermination()
-        }
-        terminationPoller = poller
-        poller.resume()
-    }
-
-    private func stopTerminationPoller() {
-        terminationPoller?.cancel()
-        terminationPoller = nil
-        nonRunningPollCount = 0
-    }
-
-    private func pollForMissedTermination() {
-        guard didStart, !isClosed, !didReceiveTermination, let process = terminalView?.process else {
-            stopTerminationPoller()
-            return
-        }
-
-        guard !process.running else {
-            nonRunningPollCount = 0
-            return
-        }
-
-        nonRunningPollCount += 1
-        // SwiftTerm owns waitpid. Reaping here races its process monitor and can
-        // turn a failed connection into an apparent successful exit.
-        if nonRunningPollCount >= 4 {
-            processTerminated(exitCode: nil)
-        }
-    }
 #endif
 }
 
@@ -349,22 +272,15 @@ private final class TerminalRuntimeProcessDelegate: NSObject, LocalProcessTermin
 
     func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
 
-    func processTerminated(source: TerminalView, exitCode: Int32?) {
-        guard runtime?.terminalView === source else { return }
-        // The pinned SwiftTerm LocalProcess reports the raw waitpid status.
-        let status = exitCode.map { raw in
-            raw & 0x7f == 0 ? (raw >> 8) & 0xff : 128 + (raw & 0x7f)
-        }
-        runtime?.processTerminated(exitCode: status)
-    }
+    /// No local process runs in the view; the SSH connection reports exits.
+    func processTerminated(source: TerminalView, exitCode: Int32?) {}
 }
 
 final class OrnithopterTerminalView: LocalProcessTerminalView {
     var onFocus: (() -> Void)?
-    /// Set while the built-in SSH client runs this view: input goes here
-    /// instead of to a local process.
+    /// Input goes here, to the SSH connection, instead of to a local process.
     var directInput: ((ArraySlice<UInt8>) -> Void)?
-    /// Columns and rows, reported when they change while `directInput` is set.
+    /// Columns and rows, reported to the SSH connection when they change.
     var onGridSizeChange: ((Int, Int) -> Void)?
     private var reportedGridSize: (columns: Int, rows: Int)?
     private var selectedForInput = false
