@@ -236,7 +236,6 @@
 "Open in Terminal" = "Відкрити в терміналі";
 "Unable to read file types from the directory listing." = "Не вдалося визначити типи файлів у списку папки.";
 "About Ornithopter" = "Про Ornithopter";
-"A simple SSH client." = "Простий SSH-клієнт.";
 "SFTP list failed" = "Не вдалося отримати список SFTP";
 "Nothing to download" = "Немає об’єктів для завантаження";
 "Folder" = "Папка";

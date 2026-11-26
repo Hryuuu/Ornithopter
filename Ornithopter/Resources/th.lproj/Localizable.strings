@@ -236,7 +236,6 @@
 "Open in Terminal" = "เปิดในเทอร์มินัล";
 "Unable to read file types from the directory listing." = "ไม่สามารถอ่านประเภทไฟล์จากรายการโฟลเดอร์ได้";
 "About Ornithopter" = "เกี่ยวกับ Ornithopter";
-"A simple SSH client." = "ไคลเอนต์ SSH ที่เรียบง่าย";
 "SFTP list failed" = "ไม่สามารถดึงรายการ SFTP ได้";
 "Nothing to download" = "ไม่มีรายการให้ดาวน์โหลด";
 "Folder" = "โฟลเดอร์";

@@ -236,7 +236,6 @@
 "Open in Terminal" = "Ouvrir dans le terminal";
 "Unable to read file types from the directory listing." = "Impossible de lire les types de fichiers dans la liste du dossier.";
 "About Ornithopter" = "À propos d’Ornithopter";
-"A simple SSH client." = "Un client SSH simple.";
 "SFTP list failed" = "Échec de la liste SFTP";
 "Nothing to download" = "Rien à télécharger";
 "Folder" = "Dossier";

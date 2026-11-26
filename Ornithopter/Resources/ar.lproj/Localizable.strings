@@ -236,7 +236,6 @@
 "Open in Terminal" = "فتح في الطرفية";
 "Unable to read file types from the directory listing." = "تعذرت قراءة أنواع الملفات من قائمة المجلد.";
 "About Ornithopter" = "حول Ornithopter";
-"A simple SSH client." = "عميل SSH بسيط.";
 "SFTP list failed" = "فشل جلب قائمة SFTP";
 "Nothing to download" = "لا توجد عناصر للتنزيل";
 "Folder" = "مجلد";

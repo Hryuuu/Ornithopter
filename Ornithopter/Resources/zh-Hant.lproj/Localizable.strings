@@ -236,7 +236,6 @@
 "Open in Terminal" = "在終端機中打開";
 "Unable to read file types from the directory listing." = "無法從檔案夾列表讀取檔案類型。";
 "About Ornithopter" = "關於 Ornithopter";
-"A simple SSH client." = "簡單的 SSH 用戶端。";
 "SFTP list failed" = "無法取得 SFTP 列表";
 "Nothing to download" = "沒有可下載的項目";
 "Folder" = "檔案夾";
