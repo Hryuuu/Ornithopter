@@ -43,6 +43,7 @@ struct ExplorerRegressionTests {
         try await testLinkConcurrency()
         try await testOutline()
         try await testInlineEditing()
+        try await testKeyboardCopyPaste()
         print("Checking file promises...")
         try await testFilePromises()
         print("PASS: \(checks) explorer regression checks")
@@ -334,6 +335,54 @@ struct ExplorerRegressionTests {
             try await Task.sleep(for: .milliseconds(10))
         }
         expect(condition(), message)
+    }
+
+    static func testKeyboardCopyPaste() async throws {
+        _ = NSApplication.shared
+        let folder = RemoteFileItem(name: "folder", path: "folder", isDirectory: true)
+        let other = RemoteFileItem(name: "other", path: "other", isDirectory: true)
+        let file = RemoteFileItem(name: "a.txt", path: "a.txt", isDirectory: false)
+        let child = RemoteFileItem(name: "child.txt", path: "folder/child.txt", isDirectory: false)
+        let listings = [".": [folder, other, file], "folder": [child]]
+        let store = RemoteFileStore(profile: ServerProfile(name: "fixture", host: "fixture.invalid", username: "fixture"), sessionPassword: nil,
+                                    directoryLoader: { path in .success(listings[path] ?? []) })
+        let host = NSHostingView(rootView: RemoteFileOutlineView(store: store, availableProfiles: [], supportedTextFilePatterns: "*.txt", editAction: { _ in }))
+        let window = InputTestWindow(contentRect: NSRect(x: -10_000, y: -10_000, width: 300, height: 400), styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = host
+        host.frame = NSRect(x: 0, y: 0, width: 300, height: 400)
+        window.orderFront(nil)
+        defer { window.orderOut(nil); window.contentView = nil }
+        store.refresh()
+        try await waitFor("Keyboard fixture loads") { store.items.count == 3 && store.loadingPaths.isEmpty }
+        store.open(folder)
+        try await waitFor("Expanded child loads") { store.childrenByPath["folder"] != nil && store.loadingPaths.isEmpty }
+        layout(host)
+        guard let outline = descendants(host).compactMap({ $0 as? FileOutlineView }).first,
+              let coordinator = outline.coordinator else { preconditionFailure("Keyboard fixture has an outline") }
+        func select(_ paths: [String]) {
+            let rows = IndexSet(paths.compactMap { path in
+                (0..<outline.numberOfRows).first { (outline.item(atRow: $0) as? RemoteFileOutlineView.Node)?.path == path }
+            })
+            expect(rows.count == paths.count, "Rows exist for \(paths)")
+            outline.selectRowIndexes(rows, byExtendingSelection: false)
+        }
+
+        expect(coordinator.pasteDestination() == ".", "No selection pastes into the current folder")
+        select(["a.txt"])
+        expect(window.makeFirstResponder(outline), "Outline takes keyboard focus")
+        expect(window.firstResponder?.tryToPerform(#selector(NSText.copy(_:)), with: nil) == true, "Cmd-C reaches the file list through the responder chain")
+        expect(store.copiedItems.map(\.path) == ["a.txt"], "Cmd-C copies the selected file")
+        expect(coordinator.pasteDestination() == ".", "A selected file pastes next to itself (creating a copy)")
+        select(["folder/child.txt"])
+        expect(coordinator.pasteDestination() == "folder", "A nested file pastes into its folder")
+        select(["folder"])
+        expect(coordinator.pasteDestination() == "folder", "A selected folder pastes inside it")
+        select(["a.txt", "folder/child.txt"])
+        outline.copy(nil)
+        expect(Set(store.copiedItems.map(\.path)) == ["a.txt", "folder/child.txt"], "Cmd-C copies a multi-selection")
+        expect(coordinator.pasteDestination() == nil, "An ambiguous selection does not guess a destination")
+        expect(outline.responds(to: #selector(NSText.paste(_:))), "Cmd-V is handled by the file list")
+        print("Keyboard copy/paste checks passed")
     }
 
     static func testInlineEditing() async throws {

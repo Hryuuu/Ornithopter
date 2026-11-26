@@ -402,6 +402,36 @@ struct RemoteFileOutlineView: NSViewRepresentable {
             }
         }
 
+        private var selectedItems: [RemoteFileItem] {
+            guard let outline else { return [] }
+            return outline.selectedRowIndexes.compactMap { (outline.item(atRow: $0) as? Node)?.item }
+        }
+
+        /// Cmd-C: copy the selected items, as the context menu's Copy does.
+        func copySelection() {
+            let items = selectedItems
+            guard editingNode == nil, !items.isEmpty else { NSSound.beep(); return }
+            store.copy(items)
+        }
+
+        /// Where Cmd-V pastes: into a selected folder, next to a selected file,
+        /// or into the current folder when nothing is selected. Nil when the
+        /// selection points at more than one folder.
+        func pasteDestination() -> String? {
+            let targets = Set(selectedItems.map { store.uploadTarget(for: $0) })
+            if targets.isEmpty { return store.currentPath }
+            return targets.count == 1 ? targets.first : nil
+        }
+
+        /// Cmd-V. Pasting into the copied items' own folder creates *_copy items.
+        func pasteFromKeyboard() {
+            guard editingNode == nil, store.hasCopiedItems, let destination = pasteDestination() else {
+                NSSound.beep()
+                return
+            }
+            store.paste(to: destination)
+        }
+
         func editPlaceholder(at row: Int) -> Bool {
             guard editingNode == nil, let node = outline?.item(atRow: row) as? Node, node.newFolderParent != nil else { return false }
             beginEditing(node)
@@ -531,6 +561,11 @@ final class FileOutlineView: NSOutlineView {
         if event.keyCode == 53 { coordinator?.escape(); return }
         super.keyDown(with: event)
     }
+
+    // Edit > Copy/Paste (Cmd-C/Cmd-V) send these to the first responder. A
+    // terminal or text field with focus keeps its own copy and paste.
+    @objc func copy(_ sender: Any?) { coordinator?.copySelection() }
+    @objc func paste(_ sender: Any?) { coordinator?.pasteFromKeyboard() }
 }
 
 private final class FileCellView: NSTableCellView {
