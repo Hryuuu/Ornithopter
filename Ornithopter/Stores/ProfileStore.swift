@@ -73,6 +73,20 @@ final class ProfileStore: ObservableObject {
         return profile
     }
 
+    func addSerialProfile(devicePath: String) -> ServerProfile {
+        var settings = SerialSettings()
+        settings.devicePath = devicePath
+        let profile = ServerProfile(
+            name: nextNewServerName(prefix: "New Serial Device"),
+            host: "",
+            username: "",
+            kind: .serial,
+            serial: settings
+        )
+        profiles.insert(profile, at: 0)
+        return profile
+    }
+
     func update(_ profile: ServerProfile) {
         guard let index = profiles.firstIndex(where: { $0.id == profile.id }) else {
             return
@@ -100,8 +114,7 @@ final class ProfileStore: ObservableObject {
         defaults.set(data, forKey: storageKey)
     }
 
-    private func nextNewServerName() -> String {
-        let prefix = "New Server"
+    private func nextNewServerName(prefix: String = "New Server") -> String {
         let usedNumbers = Set(profiles.compactMap { profile -> Int? in
             let name = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
             guard name.hasPrefix(prefix) else {

@@ -112,13 +112,21 @@ struct ContentView: View {
             .navigationSplitViewColumnWidth(min: 260, ideal: 320)
         } detail: {
             if let selectedProfile {
-                ServerDetailView(
-                    profile: selectedProfile,
-                    connectAction: connect,
-                    deleteAction: { confirmAndDelete(selectedProfile.wrappedValue) }
-                )
+                if selectedProfile.wrappedValue.kind == .serial {
+                    SerialProfileDetailView(
+                        profile: selectedProfile,
+                        connectAction: connect,
+                        deleteAction: { confirmAndDelete(selectedProfile.wrappedValue) }
+                    )
+                } else {
+                    ServerDetailView(
+                        profile: selectedProfile,
+                        connectAction: connect,
+                        deleteAction: { confirmAndDelete(selectedProfile.wrappedValue) }
+                    )
+                }
             } else {
-                EmptySelectionView(addAction: addProfile)
+                EmptySelectionView(addSSH: addProfile, addSerial: addSerialProfile)
             }
         }
         .frame(minWidth: 760, minHeight: 460)
@@ -132,7 +140,10 @@ struct ContentView: View {
         )
         .toolbar {
             ToolbarItem(placement: .navigation) {
-                Button(action: addProfile) {
+                Menu {
+                    Button("SSH Server", action: addProfile)
+                    Button("Serial Device", action: addSerialProfile)
+                } label: {
                     Image(systemName: "plus")
                 }
                 .help("Add server")
@@ -161,13 +172,25 @@ struct ContentView: View {
         scrollTarget = profile.id
     }
 
+    private func addSerialProfile() {
+        // Preselect a USB serial adapter when one is plugged in.
+        let devicePath = SerialDeviceList.devicePaths().first { $0.localizedCaseInsensitiveContains("usb") } ?? ""
+        let profile = store.addSerialProfile(devicePath: devicePath)
+        searchText = ""
+        selection = profile.id
+        scrollTarget = profile.id
+    }
+
     private func profile(for ids: Set<ServerProfile.ID>) -> ServerProfile? {
         guard ids.count == 1, let id = ids.first else { return nil }
         return store.profiles.first { $0.id == id }
     }
 
     private func canConnect(_ profile: ServerProfile) -> Bool {
-        !profile.host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        if profile.kind == .serial {
+            return !profile.serial.devicePath.isEmpty
+        }
+        return !profile.host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !profile.username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
@@ -211,6 +234,12 @@ struct ContentView: View {
     }
 
     private func connect(_ profile: ServerProfile) {
+        if profile.kind == .serial {
+            SerialSessionWindowManager.open(profile: profile)
+            store.markConnected(profile)
+            return
+        }
+
         if SSHSessionWindowManager.open(profile: profile, keychainSavingEnabled: enableKeychainSaving) {
             store.markConnected(profile)
         }
@@ -326,7 +355,12 @@ private struct ServerRow: View {
     }
 
     private var connectionSummary: String {
-        profile.host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if profile.kind == .serial {
+            return profile.serial.devicePath.isEmpty
+                ? NSLocalizedString("Device not set", comment: "")
+                : "\(profile.serial.deviceName) · \(profile.serial.baudRate)"
+        }
+        return profile.host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? NSLocalizedString("Host not set", comment: "")
             : profile.destination
     }
@@ -581,14 +615,14 @@ private struct ServerDetailView: View {
     }
 }
 
-private struct SettingsDivider: View {
+struct SettingsDivider: View {
     var body: some View {
         Divider()
             .opacity(0.65)
     }
 }
 
-private struct SettingsHelpText: View {
+struct SettingsHelpText: View {
     let text: LocalizedStringKey
 
     init(_ text: LocalizedStringKey) {
@@ -603,7 +637,7 @@ private struct SettingsHelpText: View {
     }
 }
 
-private struct SettingsToggleRow: View {
+struct SettingsToggleRow: View {
     @Binding var isOn: Bool
     let title: LocalizedStringKey
 
@@ -653,7 +687,7 @@ private struct DetailHeader: View {
     }
 }
 
-private struct TagEditor: View {
+struct TagEditor: View {
     private let maxTagLength = 18
     private let maxTagCount = 5
     @Binding var tags: [String]
@@ -735,7 +769,8 @@ private struct TagEditor: View {
 }
 
 private struct EmptySelectionView: View {
-    let addAction: () -> Void
+    let addSSH: () -> Void
+    let addSerial: () -> Void
 
     var body: some View {
         ContentUnavailableView {
@@ -743,10 +778,13 @@ private struct EmptySelectionView: View {
         } description: {
             Text("Create or select a saved SSH profile.")
         } actions: {
-            Button(action: addAction) {
+            Menu {
+                Button("SSH Server", action: addSSH)
+                Button("Serial Device", action: addSerial)
+            } label: {
                 Label("Add Server", systemImage: "plus")
             }
-            .buttonStyle(.borderedProminent)
+            .fixedSize()
         }
     }
 }

@@ -23,6 +23,8 @@ struct ServerProfile: Identifiable, Codable, Equatable {
     var lastConnectedAt: Date?
     var tags: [String]
     var notes: String
+    var kind: ConnectionKind
+    var serial: SerialSettings
 
     init(
         id: UUID = UUID(),
@@ -41,7 +43,9 @@ struct ServerProfile: Identifiable, Codable, Equatable {
         disableExplorer: Bool = false,
         lastConnectedAt: Date? = nil,
         tags: [String] = [],
-        notes: String = ""
+        notes: String = "",
+        kind: ConnectionKind = .ssh,
+        serial: SerialSettings = SerialSettings()
     ) {
         self.id = id
         self.name = name
@@ -60,6 +64,8 @@ struct ServerProfile: Identifiable, Codable, Equatable {
         self.lastConnectedAt = lastConnectedAt
         self.tags = tags
         self.notes = notes
+        self.kind = kind
+        self.serial = serial
     }
 
     enum CodingKeys: String, CodingKey {
@@ -80,6 +86,8 @@ struct ServerProfile: Identifiable, Codable, Equatable {
         case lastConnectedAt
         case tags
         case notes
+        case kind
+        case serial
     }
 
     init(from decoder: Decoder) throws {
@@ -102,6 +110,9 @@ struct ServerProfile: Identifiable, Codable, Equatable {
         lastConnectedAt = try container.decodeIfPresent(Date.self, forKey: .lastConnectedAt)
         tags = try container.decodeIfPresent([String].self, forKey: .tags) ?? []
         notes = try container.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        // Profiles saved before serial support are SSH profiles.
+        kind = try container.decodeIfPresent(ConnectionKind.self, forKey: .kind) ?? .ssh
+        serial = try container.decodeIfPresent(SerialSettings.self, forKey: .serial) ?? SerialSettings()
     }
 
     nonisolated var displayName: String {
@@ -122,7 +133,8 @@ struct ServerProfile: Identifiable, Codable, Equatable {
             host,
             username,
             tags.joined(separator: " "),
-            notes
+            notes,
+            serial.devicePath
         ]
         .joined(separator: " ")
         .lowercased()
