@@ -1,5 +1,5 @@
-"Add server" = "Sunucu ekle";
-"Search servers" = "Sunucu ara";
+"Add" = "Ekle";
+"Search" = "Ara";
 "Host not set" = "Host ayarlanmadı";
 "Name" = "Ad";
 "Host" = "Host";
@@ -36,13 +36,13 @@
 "Notes" = "Notlar";
 "Tags & Notes" = "Etiketler ve notlar";
 "Delete Server" = "Sunucuyu sil";
+"Delete Device" = "Aygıtı sil";
 "Connect" = "Bağlan";
 "Connect to server" = "Sunucuya bağlan";
 "Enter host and username to connect" = "Bağlanmak için host ve kullanıcı adı girin";
 "Add tag" = "Etiket ekle";
-"No Server Selected" = "Sunucu seçilmedi";
-"Create or select a saved SSH profile." = "Kayıtlı bir SSH profili oluşturun veya seçin.";
-"Add Server" = "Sunucu ekle";
+"No Selection" = "Seçim yok";
+"Create or select a saved profile." = "Kayıtlı bir profil oluşturun veya seçin.";
 
 "Cut" = "Kes";
 "Copy" = "Kopyala";
@@ -98,7 +98,7 @@
 "Expand" = "Genişlet";
 
 "Delete %@?" = "%@ silinsin mi?";
-"This server profile will be removed from Ornithopter." = "Bu sunucu profili Ornithopter'dan kaldırılacak.";
+"This profile will be removed from Ornithopter." = "Bu profil Ornithopter'dan kaldırılacak.";
 "Delete" = "Sil";
 "Delete %d items?" = "%d öğe silinsin mi?";
 "This will delete the selected remote files and folders." = "Bu işlem seçili uzak dosya ve klasörleri siler.";

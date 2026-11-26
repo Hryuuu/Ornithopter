@@ -1,5 +1,5 @@
-"Add server" = "Adicionar servidor";
-"Search servers" = "Pesquisar servidores";
+"Add" = "Adicionar";
+"Search" = "Pesquisar";
 "Host not set" = "Host não definido";
 "Name" = "Nome";
 "Host" = "Host";
@@ -36,13 +36,13 @@
 "Notes" = "Notas";
 "Tags & Notes" = "Tags e notas";
 "Delete Server" = "Excluir servidor";
+"Delete Device" = "Excluir dispositivo";
 "Connect" = "Conectar";
 "Connect to server" = "Conectar ao servidor";
 "Enter host and username to connect" = "Informe host e nome de usuário para conectar";
 "Add tag" = "Adicionar tag";
-"No Server Selected" = "Nenhum servidor selecionado";
-"Create or select a saved SSH profile." = "Crie ou selecione um perfil SSH salvo.";
-"Add Server" = "Adicionar servidor";
+"No Selection" = "Nenhuma seleção";
+"Create or select a saved profile." = "Crie ou selecione um perfil salvo.";
 
 "Cut" = "Recortar";
 "Copy" = "Copiar";
@@ -98,7 +98,7 @@
 "Expand" = "Expandir";
 
 "Delete %@?" = "Excluir %@?";
-"This server profile will be removed from Ornithopter." = "Este perfil de servidor será removido do Ornithopter.";
+"This profile will be removed from Ornithopter." = "Este perfil será removido do Ornithopter.";
 "Delete" = "Excluir";
 "Delete %d items?" = "Excluir %d itens?";
 "This will delete the selected remote files and folders." = "Isso excluirá os arquivos e pastas remotos selecionados.";

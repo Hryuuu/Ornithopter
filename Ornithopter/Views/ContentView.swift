@@ -73,7 +73,7 @@ struct ContentView: View {
 
                             Divider()
 
-                            Button("Delete Server", role: .destructive) {
+                            Button("Delete", role: .destructive) {
                                 confirmAndDelete(profile)
                             }
                         }
@@ -151,7 +151,7 @@ struct ContentView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
-                .help("Add server")
+                .help("Add")
             }
         }
         .onAppear {
@@ -232,7 +232,7 @@ struct ContentView: View {
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = String(format: NSLocalizedString("Delete %@?", comment: "Delete server confirmation title"), profile.displayName)
-        alert.informativeText = NSLocalizedString("This server profile will be removed from Ornithopter.", comment: "Delete server confirmation message")
+        alert.informativeText = NSLocalizedString("This profile will be removed from Ornithopter.", comment: "Delete profile confirmation message")
         alert.addButton(withTitle: NSLocalizedString("Delete", comment: "Delete confirmation button"))
         alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "Cancel button"))
 
@@ -320,7 +320,7 @@ private struct ServerListHeader: View {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
-                TextField("Search servers", text: $searchText)
+                TextField("Search", text: $searchText)
                     .textFieldStyle(.plain)
                     .onSubmit(onSubmit)
             }
@@ -815,16 +815,16 @@ private struct EmptySelectionView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("No Server Selected", systemImage: "server.rack")
+            Label("No Selection", systemImage: "server.rack")
         } description: {
-            Text("Create or select a saved SSH profile.")
+            Text("Create or select a saved profile.")
         } actions: {
             Menu {
                 Button("SSH Server", action: addSSH)
                 Button("Telnet Server", action: addTelnet)
                 Button("Serial Device", action: addSerial)
             } label: {
-                Label("Add Server", systemImage: "plus")
+                Label("Add", systemImage: "plus")
             }
             .fixedSize()
         }

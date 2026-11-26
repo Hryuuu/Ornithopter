@@ -177,7 +177,7 @@ struct SerialProfileDetailView: View {
                     Button(role: .destructive) {
                         deleteAction()
                     } label: {
-                        Label("Delete Server", systemImage: "trash")
+                        Label("Delete Device", systemImage: "trash")
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.red)

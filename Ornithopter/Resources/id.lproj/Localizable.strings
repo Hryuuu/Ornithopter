@@ -1,5 +1,5 @@
-"Add server" = "Tambah server";
-"Search servers" = "Cari server";
+"Add" = "Tambah";
+"Search" = "Cari";
 "Host not set" = "Host belum diatur";
 "Name" = "Nama";
 "Host" = "Host";
@@ -36,13 +36,13 @@
 "Notes" = "Catatan";
 "Tags & Notes" = "Tag & catatan";
 "Delete Server" = "Hapus server";
+"Delete Device" = "Hapus perangkat";
 "Connect" = "Hubungkan";
 "Connect to server" = "Hubungkan ke server";
 "Enter host and username to connect" = "Masukkan host dan nama pengguna untuk terhubung";
 "Add tag" = "Tambah tag";
-"No Server Selected" = "Tidak ada server dipilih";
-"Create or select a saved SSH profile." = "Buat atau pilih profil SSH tersimpan.";
-"Add Server" = "Tambah server";
+"No Selection" = "Tidak ada pilihan";
+"Create or select a saved profile." = "Buat atau pilih profil tersimpan.";
 
 "Cut" = "Potong";
 "Copy" = "Salin";
@@ -98,7 +98,7 @@
 "Expand" = "Bentangkan";
 
 "Delete %@?" = "Hapus %@?";
-"This server profile will be removed from Ornithopter." = "Profil server ini akan dihapus dari Ornithopter.";
+"This profile will be removed from Ornithopter." = "Profil ini akan dihapus dari Ornithopter.";
 "Delete" = "Hapus";
 "Delete %d items?" = "Hapus %d item?";
 "This will delete the selected remote files and folders." = "Ini akan menghapus file dan folder remote yang dipilih.";

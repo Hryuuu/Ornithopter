@@ -1,5 +1,5 @@
-"Add server" = "서버 추가";
-"Search servers" = "서버 검색";
+"Add" = "추가";
+"Search" = "검색";
 "Host not set" = "호스트 미설정";
 "Name" = "이름";
 "Host" = "호스트";
@@ -36,13 +36,13 @@
 "Notes" = "메모";
 "Tags & Notes" = "메모";
 "Delete Server" = "서버 삭제";
+"Delete Device" = "장치 삭제";
 "Connect" = "연결";
 "Connect to server" = "서버에 연결";
 "Enter host and username to connect" = "연결하려면 호스트와 사용자 이름을 입력하세요";
 "Add tag" = "태그 추가";
-"No Server Selected" = "선택된 서버 없음";
-"Create or select a saved SSH profile." = "저장된 SSH 프로필을 만들거나 선택하세요.";
-"Add Server" = "서버 추가";
+"No Selection" = "선택된 항목 없음";
+"Create or select a saved profile." = "저장된 프로필을 만들거나 선택하세요.";
 
 "Cut" = "잘라내기";
 "Copy" = "복사";
@@ -98,7 +98,7 @@
 "Expand" = "펼치기";
 
 "Delete %@?" = "%@을(를) 삭제할까요?";
-"This server profile will be removed from Ornithopter." = "이 서버 프로필이 Ornithopter에서 제거됩니다.";
+"This profile will be removed from Ornithopter." = "이 프로필이 Ornithopter에서 제거됩니다.";
 "Delete" = "삭제";
 "Delete %d items?" = "%d개 항목을 삭제할까요?";
 "This will delete the selected remote files and folders." = "선택한 원격 파일과 폴더가 삭제됩니다.";

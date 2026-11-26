@@ -1,5 +1,5 @@
-"Add server" = "Thêm máy chủ";
-"Search servers" = "Tìm máy chủ";
+"Add" = "Thêm";
+"Search" = "Tìm kiếm";
 "Host not set" = "Chưa đặt máy chủ";
 "Name" = "Tên";
 "Host" = "Máy chủ";
@@ -36,13 +36,13 @@
 "Notes" = "Ghi chú";
 "Tags & Notes" = "Ghi chú";
 "Delete Server" = "Xóa máy chủ";
+"Delete Device" = "Xóa thiết bị";
 "Connect" = "Kết nối";
 "Connect to server" = "Kết nối tới máy chủ";
 "Enter host and username to connect" = "Nhập máy chủ và tên người dùng để kết nối";
 "Add tag" = "Thêm thẻ";
-"No Server Selected" = "Chưa chọn máy chủ";
-"Create or select a saved SSH profile." = "Tạo hoặc chọn hồ sơ SSH đã lưu.";
-"Add Server" = "Thêm máy chủ";
+"No Selection" = "Chưa chọn mục nào";
+"Create or select a saved profile." = "Tạo hoặc chọn hồ sơ đã lưu.";
 
 "Cut" = "Cắt";
 "Copy" = "Sao chép";
@@ -98,7 +98,7 @@
 "Expand" = "Mở rộng";
 
 "Delete %@?" = "Xóa %@?";
-"This server profile will be removed from Ornithopter." = "Hồ sơ máy chủ này sẽ bị xóa khỏi Ornithopter.";
+"This profile will be removed from Ornithopter." = "Hồ sơ này sẽ bị xóa khỏi Ornithopter.";
 "Delete" = "Xóa";
 "Delete %d items?" = "Xóa %d mục?";
 "This will delete the selected remote files and folders." = "Thao tác này sẽ xóa các tệp và thư mục từ xa đã chọn.";

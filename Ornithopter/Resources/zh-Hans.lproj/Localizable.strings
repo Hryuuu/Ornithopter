@@ -1,5 +1,5 @@
-"Add server" = "添加服务器";
-"Search servers" = "搜索服务器";
+"Add" = "添加";
+"Search" = "搜索";
 "Host not set" = "未设置主机";
 "Name" = "名称";
 "Host" = "主机";
@@ -36,13 +36,13 @@
 "Notes" = "备注";
 "Tags & Notes" = "备注";
 "Delete Server" = "删除服务器";
+"Delete Device" = "删除设备";
 "Connect" = "连接";
 "Connect to server" = "连接到服务器";
 "Enter host and username to connect" = "输入主机和用户名以连接";
 "Add tag" = "添加标签";
-"No Server Selected" = "未选择服务器";
-"Create or select a saved SSH profile." = "创建或选择已保存的 SSH 配置。";
-"Add Server" = "添加服务器";
+"No Selection" = "未选择项目";
+"Create or select a saved profile." = "创建或选择已保存的配置。";
 
 "Cut" = "剪切";
 "Copy" = "复制";
@@ -98,7 +98,7 @@
 "Expand" = "展开";
 
 "Delete %@?" = "删除 %@？";
-"This server profile will be removed from Ornithopter." = "此服务器配置将从 Ornithopter 中移除。";
+"This profile will be removed from Ornithopter." = "此配置将从 Ornithopter 中移除。";
 "Delete" = "删除";
 "Delete %d items?" = "删除 %d 个项目？";
 "This will delete the selected remote files and folders." = "这将删除选中的远程文件和文件夹。";

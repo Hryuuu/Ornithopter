@@ -1,5 +1,5 @@
-"Add server" = "Server toevoegen";
-"Search servers" = "Servers zoeken";
+"Add" = "Toevoegen";
+"Search" = "Zoeken";
 "Host not set" = "Host niet ingesteld";
 "Name" = "Naam";
 "Host" = "Host";
@@ -36,13 +36,13 @@
 "Notes" = "Notities";
 "Tags & Notes" = "Tags en notities";
 "Delete Server" = "Server verwijderen";
+"Delete Device" = "Apparaat verwijderen";
 "Connect" = "Verbinden";
 "Connect to server" = "Verbinden met server";
 "Enter host and username to connect" = "Voer host en gebruikersnaam in om te verbinden";
 "Add tag" = "Tag toevoegen";
-"No Server Selected" = "Geen server geselecteerd";
-"Create or select a saved SSH profile." = "Maak of selecteer een opgeslagen SSH-profiel.";
-"Add Server" = "Server toevoegen";
+"No Selection" = "Geen selectie";
+"Create or select a saved profile." = "Maak of selecteer een opgeslagen profiel.";
 
 "Cut" = "Knippen";
 "Copy" = "Kopiëren";
@@ -98,7 +98,7 @@
 "Expand" = "Uitklappen";
 
 "Delete %@?" = "%@ verwijderen?";
-"This server profile will be removed from Ornithopter." = "Dit serverprofiel wordt uit Ornithopter verwijderd.";
+"This profile will be removed from Ornithopter." = "Dit profiel wordt uit Ornithopter verwijderd.";
 "Delete" = "Verwijderen";
 "Delete %d items?" = "%d items verwijderen?";
 "This will delete the selected remote files and folders." = "Hiermee worden de geselecteerde externe bestanden en mappen verwijderd.";

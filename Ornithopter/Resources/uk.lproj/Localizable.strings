@@ -1,5 +1,5 @@
-"Add server" = "Додати сервер";
-"Search servers" = "Пошук серверів";
+"Add" = "Додати";
+"Search" = "Пошук";
 "Host not set" = "Хост не задано";
 "Name" = "Назва";
 "Host" = "Хост";
@@ -36,13 +36,13 @@
 "Notes" = "Нотатки";
 "Tags & Notes" = "Теги й нотатки";
 "Delete Server" = "Видалити сервер";
+"Delete Device" = "Видалити пристрій";
 "Connect" = "Підключитися";
 "Connect to server" = "Підключитися до сервера";
 "Enter host and username to connect" = "Введіть хост та ім'я користувача для підключення";
 "Add tag" = "Додати тег";
-"No Server Selected" = "Сервер не вибрано";
-"Create or select a saved SSH profile." = "Створіть або виберіть збережений профіль SSH.";
-"Add Server" = "Додати сервер";
+"No Selection" = "Нічого не вибрано";
+"Create or select a saved profile." = "Створіть або виберіть збережений профіль.";
 
 "Cut" = "Вирізати";
 "Copy" = "Копіювати";
@@ -98,7 +98,7 @@
 "Expand" = "Розгорнути";
 
 "Delete %@?" = "Видалити %@?";
-"This server profile will be removed from Ornithopter." = "Цей профіль сервера буде видалено з Ornithopter.";
+"This profile will be removed from Ornithopter." = "Цей профіль буде видалено з Ornithopter.";
 "Delete" = "Видалити";
 "Delete %d items?" = "Видалити %d елементів?";
 "This will delete the selected remote files and folders." = "Це видалить вибрані віддалені файли та папки.";

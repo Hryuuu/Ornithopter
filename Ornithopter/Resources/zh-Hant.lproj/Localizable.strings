@@ -1,5 +1,5 @@
-"Add server" = "新增伺服器";
-"Search servers" = "搜尋伺服器";
+"Add" = "新增";
+"Search" = "搜尋";
 "Host not set" = "尚未設定主機";
 "Name" = "名稱";
 "Host" = "主機";
@@ -36,13 +36,13 @@
 "Notes" = "備註";
 "Tags & Notes" = "備註";
 "Delete Server" = "刪除伺服器";
+"Delete Device" = "刪除裝置";
 "Connect" = "連線";
 "Connect to server" = "連線到伺服器";
 "Enter host and username to connect" = "輸入主機和使用者名稱以連線";
 "Add tag" = "新增標籤";
-"No Server Selected" = "未選取伺服器";
-"Create or select a saved SSH profile." = "建立或選取已儲存的 SSH 設定檔。";
-"Add Server" = "新增伺服器";
+"No Selection" = "未選取項目";
+"Create or select a saved profile." = "建立或選取已儲存的設定檔。";
 
 "Cut" = "剪下";
 "Copy" = "拷貝";
@@ -98,7 +98,7 @@
 "Expand" = "展開";
 
 "Delete %@?" = "刪除 %@？";
-"This server profile will be removed from Ornithopter." = "此伺服器設定檔將從 Ornithopter 中移除。";
+"This profile will be removed from Ornithopter." = "此設定檔將從 Ornithopter 中移除。";
 "Delete" = "刪除";
 "Delete %d items?" = "刪除 %d 個項目？";
 "This will delete the selected remote files and folders." = "這會刪除選取的遠端檔案和資料夾。";

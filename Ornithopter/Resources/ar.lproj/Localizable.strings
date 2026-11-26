@@ -1,5 +1,5 @@
-"Add server" = "إضافة خادم";
-"Search servers" = "البحث في الخوادم";
+"Add" = "إضافة";
+"Search" = "بحث";
 "Host not set" = "المضيف غير محدد";
 "Name" = "الاسم";
 "Host" = "المضيف";
@@ -36,13 +36,13 @@
 "Notes" = "ملاحظات";
 "Tags & Notes" = "الوسوم والملاحظات";
 "Delete Server" = "حذف الخادم";
+"Delete Device" = "حذف الجهاز";
 "Connect" = "اتصال";
 "Connect to server" = "الاتصال بالخادم";
 "Enter host and username to connect" = "أدخل المضيف واسم المستخدم للاتصال";
 "Add tag" = "إضافة وسم";
-"No Server Selected" = "لم يتم تحديد خادم";
-"Create or select a saved SSH profile." = "أنشئ أو اختر ملف تعريف SSH محفوظا.";
-"Add Server" = "إضافة خادم";
+"No Selection" = "لا يوجد تحديد";
+"Create or select a saved profile." = "أنشئ أو اختر ملف تعريف محفوظا.";
 
 "Cut" = "قص";
 "Copy" = "نسخ";
@@ -98,7 +98,7 @@
 "Expand" = "توسيع";
 
 "Delete %@?" = "حذف %@؟";
-"This server profile will be removed from Ornithopter." = "ستتم إزالة ملف تعريف هذا الخادم من Ornithopter.";
+"This profile will be removed from Ornithopter." = "ستتم إزالة ملف التعريف هذا من Ornithopter.";
 "Delete" = "حذف";
 "Delete %d items?" = "حذف %d عناصر؟";
 "This will delete the selected remote files and folders." = "سيؤدي هذا إلى حذف الملفات والمجلدات البعيدة المحددة.";
