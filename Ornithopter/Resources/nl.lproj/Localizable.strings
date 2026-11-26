@@ -17,14 +17,14 @@
 "Public key" = "Publieke sleutel";
 "Default" = "Standaard";
 "Password authentication" = "Wachtwoordauthenticatie";
-"Save password in Keychain" = "Wachtwoord opslaan in Keychain";
-"Store password in Keychain." = "Slaat het wachtwoord op in Keychain.";
-"Password is saved in Keychain." = "Wachtwoord is opgeslagen in Keychain.";
-"Password is not saved in Keychain." = "Wachtwoord is niet opgeslagen in Keychain.";
+"Save password in Keychain" = "Wachtwoord opslaan in sleutelhanger";
+"Store password in Keychain." = "Slaat het wachtwoord op in de sleutelhanger.";
+"Password is saved in Keychain." = "Wachtwoord is opgeslagen in de sleutelhanger.";
+"Password is not saved in Keychain." = "Wachtwoord is niet opgeslagen in de sleutelhanger.";
 "Set..." = "Instellen...";
 "Edit..." = "Bewerken...";
-"Set Keychain Password..." = "Keychain-wachtwoord instellen...";
-"Update Keychain Password..." = "Keychain-wachtwoord bijwerken...";
+"Set Keychain Password..." = "Sleutelhangerwachtwoord instellen...";
+"Update Keychain Password..." = "Sleutelhangerwachtwoord bijwerken...";
 "Save or update the password for this server." = "Sla het wachtwoord voor deze server op of werk het bij.";
 "Enter a host and username first." = "Voer eerst een host en gebruikersnaam in.";
 "X11 forwarding" = "X11-forwarding";
@@ -106,15 +106,15 @@
 "This will delete the remote file." = "Hiermee wordt het externe bestand verwijderd.";
 
 "Password" = "Wachtwoord";
-"Save in Keychain" = "Opslaan in Keychain";
+"Save in Keychain" = "Opslaan in sleutelhanger";
 "Password for %@" = "Wachtwoord voor %@";
 "Enter the SSH password for %@." = "Voer het SSH-wachtwoord voor %@ in.";
 "Update Password" = "Wachtwoord bijwerken";
 "Save Password" = "Wachtwoord opslaan";
 "Update" = "Bijwerken";
 "Save" = "Opslaan";
-"Enter a new SSH password to update the saved Keychain item." = "Voer een nieuw SSH-wachtwoord in om het opgeslagen Keychain-item bij te werken.";
-"Enter the SSH password to store in macOS Keychain." = "Voer het SSH-wachtwoord in om het op te slaan in macOS Keychain.";
+"Enter a new SSH password to update the saved Keychain item." = "Voer een nieuw SSH-wachtwoord in om het opgeslagen sleutelhangeritem bij te werken.";
+"Enter the SSH password to store in macOS Keychain." = "Voer het SSH-wachtwoord in om het op te slaan in de macOS-sleutelhanger.";
 
 "SwiftTerm Not Linked" = "SwiftTerm niet gekoppeld";
 "Open the project in Xcode and let Swift Package Manager resolve SwiftTerm." = "Open het project in Xcode zodat Swift Package Manager het SwiftTerm-pakket ophaalt.";
@@ -198,13 +198,13 @@
 "Not enough disk space" = "Onvoldoende schijfruimte";
 "Transfer command failed" = "Overdrachtscommando mislukt";
 "Security" = "Beveiliging";
-"Remove every SSH password Ornithopter has stored in macOS Keychain." = "Verwijder elk SSH-wachtwoord dat Ornithopter in macOS Keychain heeft opgeslagen.";
+"Remove every SSH password Ornithopter has stored in macOS Keychain." = "Verwijder elk SSH-wachtwoord dat Ornithopter in de macOS-sleutelhanger heeft opgeslagen.";
 "Remove All Saved Passwords" = "Alle opgeslagen wachtwoorden verwijderen";
 "Remove all saved passwords?" = "Alle opgeslagen wachtwoorden verwijderen?";
-"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "Hiermee worden alle SSH-wachtwoorden verwijderd die Ornithopter in macOS Keychain heeft opgeslagen. Serverprofielen en instellingen worden niet verwijderd.";
+"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "Hiermee worden alle SSH-wachtwoorden verwijderd die Ornithopter in de macOS-sleutelhanger heeft opgeslagen. Serverprofielen en instellingen worden niet verwijderd.";
 "Remove Passwords" = "Wachtwoorden verwijderen";
 "Could not remove saved passwords." = "Kon opgeslagen wachtwoorden niet verwijderen.";
-"Keychain returned error code %d." = "Keychain gaf foutcode %d terug.";
+"Keychain returned error code %d." = "De sleutelhanger gaf foutcode %d terug.";
 "OK" = "OK";
 
 "Verify Server Identity" = "Serveridentiteit controleren";

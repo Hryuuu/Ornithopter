@@ -17,14 +17,14 @@
 "Public key" = "Genel anahtar";
 "Default" = "Varsayılan";
 "Password authentication" = "Parola ile kimlik doğrulama";
-"Save password in Keychain" = "Parolayı Keychain'e kaydet";
-"Store password in Keychain." = "Parolayı Keychain'e kaydeder.";
-"Password is saved in Keychain." = "Parola Keychain'e kaydedildi.";
-"Password is not saved in Keychain." = "Parola Keychain'e kaydedilmedi.";
+"Save password in Keychain" = "Parolayı Anahtar Zinciri'ne kaydet";
+"Store password in Keychain." = "Parolayı Anahtar Zinciri'ne kaydeder.";
+"Password is saved in Keychain." = "Parola Anahtar Zinciri'ne kaydedildi.";
+"Password is not saved in Keychain." = "Parola Anahtar Zinciri'ne kaydedilmedi.";
 "Set..." = "Ayarla...";
 "Edit..." = "Düzenle...";
-"Set Keychain Password..." = "Keychain parolası ayarla...";
-"Update Keychain Password..." = "Keychain parolasını güncelle...";
+"Set Keychain Password..." = "Anahtar Zinciri parolası ayarla...";
+"Update Keychain Password..." = "Anahtar Zinciri parolasını güncelle...";
 "Save or update the password for this server." = "Bu sunucunun parolasını kaydedin veya güncelleyin.";
 "Enter a host and username first." = "Önce host ve kullanıcı adı girin.";
 "X11 forwarding" = "X11 yönlendirme";
@@ -106,15 +106,15 @@
 "This will delete the remote file." = "Bu işlem uzak dosyayı siler.";
 
 "Password" = "Parola";
-"Save in Keychain" = "Keychain'e kaydet";
+"Save in Keychain" = "Anahtar Zinciri'ne kaydet";
 "Password for %@" = "%@ parolası";
 "Enter the SSH password for %@." = "%@ için SSH parolasını girin.";
 "Update Password" = "Parolayı güncelle";
 "Save Password" = "Parolayı kaydet";
 "Update" = "Güncelle";
 "Save" = "Kaydet";
-"Enter a new SSH password to update the saved Keychain item." = "Kayıtlı Keychain öğesini güncellemek için yeni bir SSH parolası girin.";
-"Enter the SSH password to store in macOS Keychain." = "macOS Keychain'de saklanacak SSH parolasını girin.";
+"Enter a new SSH password to update the saved Keychain item." = "Kayıtlı Anahtar Zinciri öğesini güncellemek için yeni bir SSH parolası girin.";
+"Enter the SSH password to store in macOS Keychain." = "macOS Anahtar Zinciri'nde saklanacak SSH parolasını girin.";
 
 "SwiftTerm Not Linked" = "SwiftTerm bağlı değil";
 "Open the project in Xcode and let Swift Package Manager resolve SwiftTerm." = "Swift Package Manager'ın SwiftTerm paketini indirmesi için projeyi Xcode'da açın.";
@@ -198,13 +198,13 @@
 "Not enough disk space" = "Yeterli disk alanı yok";
 "Transfer command failed" = "Aktarım komutu başarısız";
 "Security" = "Güvenlik";
-"Remove every SSH password Ornithopter has stored in macOS Keychain." = "Ornithopter'ın macOS Keychain'de sakladığı tüm SSH parolalarını kaldır.";
+"Remove every SSH password Ornithopter has stored in macOS Keychain." = "Ornithopter'ın macOS Anahtar Zinciri'nde sakladığı tüm SSH parolalarını kaldır.";
 "Remove All Saved Passwords" = "Tüm kayıtlı parolaları kaldır";
 "Remove all saved passwords?" = "Tüm kayıtlı parolalar kaldırılsın mı?";
-"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "Bu işlem Ornithopter tarafından macOS Keychain'e kaydedilen tüm SSH parolalarını kaldırır. Sunucu profilleri ve ayarlar silinmez.";
+"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "Bu işlem Ornithopter tarafından macOS Anahtar Zinciri'ne kaydedilen tüm SSH parolalarını kaldırır. Sunucu profilleri ve ayarlar silinmez.";
 "Remove Passwords" = "Parolaları kaldır";
 "Could not remove saved passwords." = "Kayıtlı parolalar kaldırılamadı.";
-"Keychain returned error code %d." = "Keychain %d hata kodunu döndürdü.";
+"Keychain returned error code %d." = "Anahtar Zinciri %d hata kodunu döndürdü.";
 "OK" = "Tamam";
 
 "Verify Server Identity" = "Sunucu Kimliğini Doğrula";

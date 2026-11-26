@@ -17,14 +17,14 @@
 "Public key" = "مفتاح عام";
 "Default" = "افتراضي";
 "Password authentication" = "المصادقة بكلمة المرور";
-"Save password in Keychain" = "حفظ كلمة المرور في Keychain";
-"Store password in Keychain." = "يحفظ كلمة المرور في Keychain.";
-"Password is saved in Keychain." = "تم حفظ كلمة المرور في Keychain.";
-"Password is not saved in Keychain." = "لم يتم حفظ كلمة المرور في Keychain.";
+"Save password in Keychain" = "حفظ كلمة المرور في سلسلة المفاتيح";
+"Store password in Keychain." = "يحفظ كلمة المرور في سلسلة المفاتيح.";
+"Password is saved in Keychain." = "تم حفظ كلمة المرور في سلسلة المفاتيح.";
+"Password is not saved in Keychain." = "لم يتم حفظ كلمة المرور في سلسلة المفاتيح.";
 "Set..." = "تعيين...";
 "Edit..." = "تحرير...";
-"Set Keychain Password..." = "تعيين كلمة مرور Keychain...";
-"Update Keychain Password..." = "تحديث كلمة مرور Keychain...";
+"Set Keychain Password..." = "تعيين كلمة المرور في سلسلة المفاتيح...";
+"Update Keychain Password..." = "تحديث كلمة المرور في سلسلة المفاتيح...";
 "Save or update the password for this server." = "احفظ أو حدّث كلمة المرور لهذا الخادم.";
 "Enter a host and username first." = "أدخل المضيف واسم المستخدم أولا.";
 "X11 forwarding" = "تمرير X11";
@@ -106,15 +106,15 @@
 "This will delete the remote file." = "سيؤدي هذا إلى حذف الملف البعيد.";
 
 "Password" = "كلمة المرور";
-"Save in Keychain" = "حفظ في Keychain";
+"Save in Keychain" = "حفظ في سلسلة المفاتيح";
 "Password for %@" = "كلمة مرور %@";
 "Enter the SSH password for %@." = "أدخل كلمة مرور SSH لـ %@.";
 "Update Password" = "تحديث كلمة المرور";
 "Save Password" = "حفظ كلمة المرور";
 "Update" = "تحديث";
 "Save" = "حفظ";
-"Enter a new SSH password to update the saved Keychain item." = "أدخل كلمة مرور SSH جديدة لتحديث عنصر Keychain المحفوظ.";
-"Enter the SSH password to store in macOS Keychain." = "أدخل كلمة مرور SSH لتخزينها في Keychain الخاص بـ macOS.";
+"Enter a new SSH password to update the saved Keychain item." = "أدخل كلمة مرور SSH جديدة لتحديث العنصر المحفوظ في سلسلة المفاتيح.";
+"Enter the SSH password to store in macOS Keychain." = "أدخل كلمة مرور SSH لتخزينها في سلسلة مفاتيح macOS.";
 
 "SwiftTerm Not Linked" = "SwiftTerm غير مرتبط";
 "Open the project in Xcode and let Swift Package Manager resolve SwiftTerm." = "افتح المشروع في Xcode ليقوم Swift Package Manager بتنزيل حزمة SwiftTerm.";
@@ -198,13 +198,13 @@
 "Not enough disk space" = "لا توجد مساحة كافية على القرص";
 "Transfer command failed" = "فشل أمر النقل";
 "Security" = "الأمان";
-"Remove every SSH password Ornithopter has stored in macOS Keychain." = "إزالة كل كلمات مرور SSH التي خزنها Ornithopter في Keychain الخاص بـ macOS.";
+"Remove every SSH password Ornithopter has stored in macOS Keychain." = "إزالة كل كلمات مرور SSH التي خزنها Ornithopter في سلسلة مفاتيح macOS.";
 "Remove All Saved Passwords" = "إزالة كل كلمات المرور المحفوظة";
 "Remove all saved passwords?" = "إزالة كل كلمات المرور المحفوظة؟";
-"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "سيؤدي هذا إلى إزالة كل كلمات مرور SSH التي حفظها Ornithopter من Keychain الخاص بـ macOS. لن يتم حذف ملفات تعريف الخوادم أو الإعدادات.";
+"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "سيؤدي هذا إلى إزالة كل كلمات مرور SSH التي حفظها Ornithopter من سلسلة مفاتيح macOS. لن يتم حذف ملفات تعريف الخوادم أو الإعدادات.";
 "Remove Passwords" = "إزالة كلمات المرور";
 "Could not remove saved passwords." = "تعذرت إزالة كلمات المرور المحفوظة.";
-"Keychain returned error code %d." = "أرجع Keychain رمز الخطأ %d.";
+"Keychain returned error code %d." = "أرجعت سلسلة المفاتيح رمز الخطأ %d.";
 "OK" = "موافق";
 
 "Verify Server Identity" = "التحقق من هوية الخادم";

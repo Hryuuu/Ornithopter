@@ -17,14 +17,14 @@
 "Public key" = "Открытый ключ";
 "Default" = "По умолчанию";
 "Password authentication" = "Аутентификация по паролю";
-"Save password in Keychain" = "Сохранить пароль в Keychain";
-"Store password in Keychain." = "Сохраняет пароль в Keychain.";
-"Password is saved in Keychain." = "Пароль сохранен в Keychain.";
-"Password is not saved in Keychain." = "Пароль не сохранен в Keychain.";
+"Save password in Keychain" = "Сохранить пароль в связке ключей";
+"Store password in Keychain." = "Сохраняет пароль в связке ключей.";
+"Password is saved in Keychain." = "Пароль сохранен в связке ключей.";
+"Password is not saved in Keychain." = "Пароль не сохранен в связке ключей.";
 "Set..." = "Задать...";
 "Edit..." = "Изменить...";
-"Set Keychain Password..." = "Задать пароль Keychain...";
-"Update Keychain Password..." = "Обновить пароль Keychain...";
+"Set Keychain Password..." = "Задать пароль в связке ключей...";
+"Update Keychain Password..." = "Обновить пароль в связке ключей...";
 "Save or update the password for this server." = "Сохраните или обновите пароль для этого сервера.";
 "Enter a host and username first." = "Сначала введите хост и имя пользователя.";
 "X11 forwarding" = "Перенаправление X11";
@@ -106,15 +106,15 @@
 "This will delete the remote file." = "Удаленный файл будет удален.";
 
 "Password" = "Пароль";
-"Save in Keychain" = "Сохранить в Keychain";
+"Save in Keychain" = "Сохранить в связке ключей";
 "Password for %@" = "Пароль для %@";
 "Enter the SSH password for %@." = "Введите пароль SSH для %@.";
 "Update Password" = "Обновить пароль";
 "Save Password" = "Сохранить пароль";
 "Update" = "Обновить";
 "Save" = "Сохранить";
-"Enter a new SSH password to update the saved Keychain item." = "Введите новый пароль SSH, чтобы обновить сохраненный элемент Keychain.";
-"Enter the SSH password to store in macOS Keychain." = "Введите пароль SSH для сохранения в Keychain macOS.";
+"Enter a new SSH password to update the saved Keychain item." = "Введите новый пароль SSH, чтобы обновить сохраненный элемент связки ключей.";
+"Enter the SSH password to store in macOS Keychain." = "Введите пароль SSH для сохранения в связке ключей macOS.";
 
 "SwiftTerm Not Linked" = "SwiftTerm не подключен";
 "Open the project in Xcode and let Swift Package Manager resolve SwiftTerm." = "Откройте проект в Xcode, чтобы Swift Package Manager загрузил пакет SwiftTerm.";
@@ -198,13 +198,13 @@
 "Not enough disk space" = "Недостаточно места на диске";
 "Transfer command failed" = "Команда передачи не удалась";
 "Security" = "Безопасность";
-"Remove every SSH password Ornithopter has stored in macOS Keychain." = "Удалить все пароли SSH, сохраненные Ornithopter в Keychain macOS.";
+"Remove every SSH password Ornithopter has stored in macOS Keychain." = "Удалить все пароли SSH, сохраненные Ornithopter в связке ключей macOS.";
 "Remove All Saved Passwords" = "Удалить все сохраненные пароли";
 "Remove all saved passwords?" = "Удалить все сохраненные пароли?";
-"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "Это удалит из Keychain macOS все пароли SSH, сохраненные Ornithopter. Профили серверов и настройки не будут удалены.";
+"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "Это удалит из связки ключей macOS все пароли SSH, сохраненные Ornithopter. Профили серверов и настройки не будут удалены.";
 "Remove Passwords" = "Удалить пароли";
 "Could not remove saved passwords." = "Не удалось удалить сохраненные пароли.";
-"Keychain returned error code %d." = "Keychain вернул код ошибки %d.";
+"Keychain returned error code %d." = "Связка ключей вернула код ошибки %d.";
 "OK" = "OK";
 
 "Verify Server Identity" = "Проверка подлинности сервера";

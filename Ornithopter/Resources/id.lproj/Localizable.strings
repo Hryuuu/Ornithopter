@@ -17,14 +17,14 @@
 "Public key" = "Kunci publik";
 "Default" = "Default";
 "Password authentication" = "Autentikasi kata sandi";
-"Save password in Keychain" = "Simpan kata sandi di Keychain";
-"Store password in Keychain." = "Menyimpan kata sandi di Keychain.";
-"Password is saved in Keychain." = "Kata sandi disimpan di Keychain.";
-"Password is not saved in Keychain." = "Kata sandi belum disimpan di Keychain.";
+"Save password in Keychain" = "Simpan kata sandi di Rantai Kunci";
+"Store password in Keychain." = "Menyimpan kata sandi di Rantai Kunci.";
+"Password is saved in Keychain." = "Kata sandi disimpan di Rantai Kunci.";
+"Password is not saved in Keychain." = "Kata sandi belum disimpan di Rantai Kunci.";
 "Set..." = "Atur...";
 "Edit..." = "Edit...";
-"Set Keychain Password..." = "Atur kata sandi Keychain...";
-"Update Keychain Password..." = "Perbarui kata sandi Keychain...";
+"Set Keychain Password..." = "Atur kata sandi Rantai Kunci...";
+"Update Keychain Password..." = "Perbarui kata sandi Rantai Kunci...";
 "Save or update the password for this server." = "Simpan atau perbarui kata sandi untuk server ini.";
 "Enter a host and username first." = "Masukkan host dan nama pengguna terlebih dahulu.";
 "X11 forwarding" = "Penerusan X11";
@@ -106,15 +106,15 @@
 "This will delete the remote file." = "Ini akan menghapus file remote.";
 
 "Password" = "Kata sandi";
-"Save in Keychain" = "Simpan di Keychain";
+"Save in Keychain" = "Simpan di Rantai Kunci";
 "Password for %@" = "Kata sandi untuk %@";
 "Enter the SSH password for %@." = "Masukkan kata sandi SSH untuk %@.";
 "Update Password" = "Perbarui kata sandi";
 "Save Password" = "Simpan kata sandi";
 "Update" = "Perbarui";
 "Save" = "Simpan";
-"Enter a new SSH password to update the saved Keychain item." = "Masukkan kata sandi SSH baru untuk memperbarui item Keychain tersimpan.";
-"Enter the SSH password to store in macOS Keychain." = "Masukkan kata sandi SSH untuk disimpan di Keychain macOS.";
+"Enter a new SSH password to update the saved Keychain item." = "Masukkan kata sandi SSH baru untuk memperbarui item Rantai Kunci tersimpan.";
+"Enter the SSH password to store in macOS Keychain." = "Masukkan kata sandi SSH untuk disimpan di Rantai Kunci macOS.";
 
 "SwiftTerm Not Linked" = "SwiftTerm belum ditautkan";
 "Open the project in Xcode and let Swift Package Manager resolve SwiftTerm." = "Buka proyek di Xcode agar Swift Package Manager mengunduh paket SwiftTerm.";
@@ -198,13 +198,13 @@
 "Not enough disk space" = "Ruang disk tidak cukup";
 "Transfer command failed" = "Perintah transfer gagal";
 "Security" = "Keamanan";
-"Remove every SSH password Ornithopter has stored in macOS Keychain." = "Hapus semua kata sandi SSH yang disimpan Ornithopter di Keychain macOS.";
+"Remove every SSH password Ornithopter has stored in macOS Keychain." = "Hapus semua kata sandi SSH yang disimpan Ornithopter di Rantai Kunci macOS.";
 "Remove All Saved Passwords" = "Hapus semua kata sandi tersimpan";
 "Remove all saved passwords?" = "Hapus semua kata sandi tersimpan?";
-"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "Ini menghapus semua kata sandi SSH yang disimpan Ornithopter dari Keychain macOS. Profil server dan pengaturan tidak akan dihapus.";
+"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "Ini menghapus semua kata sandi SSH yang disimpan Ornithopter dari Rantai Kunci macOS. Profil server dan pengaturan tidak akan dihapus.";
 "Remove Passwords" = "Hapus kata sandi";
 "Could not remove saved passwords." = "Tidak dapat menghapus kata sandi tersimpan.";
-"Keychain returned error code %d." = "Keychain mengembalikan kode kesalahan %d.";
+"Keychain returned error code %d." = "Rantai Kunci mengembalikan kode kesalahan %d.";
 "OK" = "OK";
 
 "Verify Server Identity" = "Verifikasi Identitas Server";

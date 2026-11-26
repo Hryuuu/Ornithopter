@@ -17,14 +17,14 @@
 "Public key" = "सार्वजनिक कुंजी";
 "Default" = "डिफ़ॉल्ट";
 "Password authentication" = "पासवर्ड प्रमाणीकरण";
-"Save password in Keychain" = "पासवर्ड Keychain में सहेजें";
-"Store password in Keychain." = "पासवर्ड Keychain में सहेजता है।";
-"Password is saved in Keychain." = "पासवर्ड Keychain में सहेजा गया है।";
-"Password is not saved in Keychain." = "पासवर्ड Keychain में सहेजा नहीं गया है।";
+"Save password in Keychain" = "पासवर्ड कीचेन में सहेजें";
+"Store password in Keychain." = "पासवर्ड कीचेन में सहेजता है।";
+"Password is saved in Keychain." = "पासवर्ड कीचेन में सहेजा गया है।";
+"Password is not saved in Keychain." = "पासवर्ड कीचेन में सहेजा नहीं गया है।";
 "Set..." = "सेट करें...";
 "Edit..." = "संपादित करें...";
-"Set Keychain Password..." = "Keychain पासवर्ड सेट करें...";
-"Update Keychain Password..." = "Keychain पासवर्ड अपडेट करें...";
+"Set Keychain Password..." = "कीचेन पासवर्ड सेट करें...";
+"Update Keychain Password..." = "कीचेन पासवर्ड अपडेट करें...";
 "Save or update the password for this server." = "इस सर्वर के लिए पासवर्ड सहेजें या अपडेट करें।";
 "Enter a host and username first." = "पहले होस्ट और उपयोगकर्ता नाम दर्ज करें।";
 "X11 forwarding" = "X11 फ़ॉरवर्डिंग";
@@ -106,15 +106,15 @@
 "This will delete the remote file." = "इससे रिमोट फ़ाइल हट जाएगी।";
 
 "Password" = "पासवर्ड";
-"Save in Keychain" = "Keychain में सहेजें";
+"Save in Keychain" = "कीचेन में सहेजें";
 "Password for %@" = "%@ का पासवर्ड";
 "Enter the SSH password for %@." = "%@ के लिए SSH पासवर्ड दर्ज करें।";
 "Update Password" = "पासवर्ड अपडेट करें";
 "Save Password" = "पासवर्ड सहेजें";
 "Update" = "अपडेट";
 "Save" = "सहेजें";
-"Enter a new SSH password to update the saved Keychain item." = "सहेजे गए Keychain आइटम को अपडेट करने के लिए नया SSH पासवर्ड दर्ज करें।";
-"Enter the SSH password to store in macOS Keychain." = "macOS Keychain में सहेजने के लिए SSH पासवर्ड दर्ज करें।";
+"Enter a new SSH password to update the saved Keychain item." = "सहेजे गए कीचेन आइटम को अपडेट करने के लिए नया SSH पासवर्ड दर्ज करें।";
+"Enter the SSH password to store in macOS Keychain." = "macOS कीचेन में सहेजने के लिए SSH पासवर्ड दर्ज करें।";
 
 "SwiftTerm Not Linked" = "SwiftTerm लिंक नहीं है";
 "Open the project in Xcode and let Swift Package Manager resolve SwiftTerm." = "प्रोजेक्ट को Xcode में खोलें ताकि Swift Package Manager SwiftTerm पैकेज डाउनलोड कर सके।";
@@ -198,13 +198,13 @@
 "Not enough disk space" = "डिस्क स्थान पर्याप्त नहीं है";
 "Transfer command failed" = "स्थानांतरण कमांड विफल";
 "Security" = "सुरक्षा";
-"Remove every SSH password Ornithopter has stored in macOS Keychain." = "macOS Keychain में Ornithopter द्वारा सहेजे गए सभी SSH पासवर्ड हटाएँ।";
+"Remove every SSH password Ornithopter has stored in macOS Keychain." = "macOS कीचेन में Ornithopter द्वारा सहेजे गए सभी SSH पासवर्ड हटाएँ।";
 "Remove All Saved Passwords" = "सभी सहेजे गए पासवर्ड हटाएँ";
 "Remove all saved passwords?" = "सभी सहेजे गए पासवर्ड हटाएँ?";
-"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "यह macOS Keychain से Ornithopter द्वारा सहेजे गए सभी SSH पासवर्ड हटाता है। सर्वर प्रोफ़ाइल और सेटिंग नहीं हटेंगी।";
+"This removes every SSH password saved by Ornithopter from macOS Keychain. Server profiles and settings will not be deleted." = "यह macOS कीचेन से Ornithopter द्वारा सहेजे गए सभी SSH पासवर्ड हटाता है। सर्वर प्रोफ़ाइल और सेटिंग नहीं हटेंगी।";
 "Remove Passwords" = "पासवर्ड हटाएँ";
 "Could not remove saved passwords." = "सहेजे गए पासवर्ड हटाए नहीं जा सके।";
-"Keychain returned error code %d." = "Keychain ने त्रुटि कोड %d लौटाया।";
+"Keychain returned error code %d." = "कीचेन ने त्रुटि कोड %d लौटाया।";
 "OK" = "ठीक";
 
 "Verify Server Identity" = "सर्वर की पहचान सत्यापित करें";
