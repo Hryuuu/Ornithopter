@@ -683,9 +683,15 @@ private struct DetailHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 16) {
-                Text(profile.displayName)
-                    .font(.largeTitle.weight(.semibold))
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(profile.displayName)
+                        .font(.largeTitle.weight(.semibold))
+                        .lineLimit(1)
+
+                    Text("SSH Server")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
 
                 Spacer()
 
@@ -704,8 +710,8 @@ private struct DetailHeader: View {
 }
 
 /// The Connect button's label on every profile screen. The icon differs per
-/// connection type, so its box and the button's minimum width are fixed to
-/// keep the button the same size.
+/// connection type, so its box is fixed: the button is the same size for
+/// every type and fits each language's text.
 struct ConnectButtonLabel: View {
     let systemImage: String
 
@@ -716,7 +722,6 @@ struct ConnectButtonLabel: View {
             Text("Connect")
         }
         .font(.title3.weight(.semibold))
-        .frame(minWidth: 120)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
     }
