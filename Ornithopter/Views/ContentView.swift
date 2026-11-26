@@ -12,38 +12,79 @@ struct ContentView: View {
     @State private var searchText = ""
     @State private var scrollTarget: ServerProfile.ID?
 
-    private var filteredProfiles: [ServerProfile] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let profiles = query.isEmpty ? store.profiles : store.profiles.filter { profile in
-            profile.searchText.contains(query)
-        }
-
-        return sortedProfiles(profiles)
+    private var searchQuery: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
+    /// The list shows the user's own order (drag to rearrange).
+    private var filteredProfiles: [ServerProfile] {
+        let query = searchQuery
+        return query.isEmpty ? store.profiles : store.profiles.filter { profile in
+            profile.searchText.contains(query)
+        }
+    }
+
+    /// Looks the profile up by ID on every access. An index captured here
+    /// would point at another profile (or past the end) after a deletion.
     private var selectedProfile: Binding<ServerProfile>? {
         guard let selection,
-              let index = store.profiles.firstIndex(where: { $0.id == selection }) else {
+              let current = store.profiles.first(where: { $0.id == selection }) else {
             return nil
         }
 
-        return $store.profiles[index]
+        let store = store
+        return Binding(
+            get: { store.profiles.first { $0.id == selection } ?? current },
+            set: { newValue in
+                guard let index = store.profiles.firstIndex(where: { $0.id == selection }) else {
+                    return
+                }
+                store.profiles[index] = newValue
+            }
+        )
     }
 
     var body: some View {
         NavigationSplitView {
             VStack(spacing: 0) {
                 ServerListHeader(
-                    searchText: $searchText
+                    searchText: $searchText,
+                    onSubmit: connectFromSearch
                 )
 
                 ScrollViewReader { proxy in
-                    List(filteredProfiles, selection: $selection) { profile in
-                        ServerRow(profile: profile)
-                            .tag(profile.id)
-                            .id(profile.id)
+                    List(selection: $selection) {
+                        ForEach(filteredProfiles) { profile in
+                            ServerRow(profile: profile)
+                                .tag(profile.id)
+                                .id(profile.id)
+                        }
+                        // Reordering a filtered subset has no clear meaning.
+                        .onMove(perform: moveAction)
                     }
                     .listStyle(.sidebar)
+                    .contextMenu(forSelectionType: ServerProfile.ID.self) { ids in
+                        if let profile = profile(for: ids) {
+                            Button {
+                                connect(profile)
+                            } label: {
+                                Label("Connect", systemImage: "terminal")
+                            }
+                            .disabled(!canConnect(profile))
+
+                            Divider()
+
+                            Button(role: .destructive) {
+                                confirmAndDelete(profile)
+                            } label: {
+                                Label("Delete Server", systemImage: "trash")
+                            }
+                        }
+                    } primaryAction: { ids in
+                        // Return or double-click on a server row.
+                        guard let profile = profile(for: ids) else { return }
+                        connectIfPossible(profile)
+                    }
                     .onChange(of: scrollTarget) { _, target in
                         guard let target else {
                             return
@@ -74,7 +115,7 @@ struct ContentView: View {
                 ServerDetailView(
                     profile: selectedProfile,
                     connectAction: connect,
-                    deleteAction: { deleteProfile(selectedProfile.wrappedValue) }
+                    deleteAction: { confirmAndDelete(selectedProfile.wrappedValue) }
                 )
             } else {
                 EmptySelectionView(addAction: addProfile)
@@ -104,19 +145,13 @@ struct ContentView: View {
         }
     }
 
-    private func sortedProfiles(_ profiles: [ServerProfile]) -> [ServerProfile] {
-        profiles.sorted { lhs, rhs in
-            switch (lhs.lastConnectedAt, rhs.lastConnectedAt) {
-            case let (left?, right?) where left != right:
-                return left > right
-            case (_?, nil):
-                return true
-            case (nil, _?):
-                return false
-            default:
-                return lhs.displayName.localizedStandardCompare(rhs.displayName) == .orderedAscending
-            }
-        }
+    private var moveAction: ((IndexSet, Int) -> Void)? {
+        guard searchQuery.isEmpty else { return nil }
+        return { source, destination in moveProfiles(from: source, to: destination) }
+    }
+
+    private func moveProfiles(from source: IndexSet, to destination: Int) {
+        store.profiles.move(fromOffsets: source, toOffset: destination)
     }
 
     private func addProfile() {
@@ -126,9 +161,53 @@ struct ContentView: View {
         scrollTarget = profile.id
     }
 
-    private func deleteProfile(_ profile: ServerProfile) {
+    private func profile(for ids: Set<ServerProfile.ID>) -> ServerProfile? {
+        guard ids.count == 1, let id = ids.first else { return nil }
+        return store.profiles.first { $0.id == id }
+    }
+
+    private func canConnect(_ profile: ServerProfile) -> Bool {
+        !profile.host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !profile.username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private func connectIfPossible(_ profile: ServerProfile) {
+        guard canConnect(profile) else {
+            NSSound.beep()
+            return
+        }
+        connect(profile)
+    }
+
+    /// Return in the search field connects to the selected server, or to the
+    /// first match when the selection is filtered out.
+    private func connectFromSearch() {
+        let matches = filteredProfiles
+        guard let profile = matches.first(where: { $0.id == selection }) ?? matches.first else {
+            NSSound.beep()
+            return
+        }
+        selection = profile.id
+        connectIfPossible(profile)
+    }
+
+    private func confirmAndDelete(_ profile: ServerProfile) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(format: NSLocalizedString("Delete %@?", comment: "Delete server confirmation title"), profile.displayName)
+        alert.informativeText = NSLocalizedString("This server profile will be removed from Ornithopter.", comment: "Delete server confirmation message")
+        alert.addButton(withTitle: NSLocalizedString("Delete", comment: "Delete confirmation button"))
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "Cancel button"))
+
+        guard alert.runModal() == .alertFirstButtonReturn else {
+            return
+        }
+
+        let wasSelected = selection == profile.id
         store.delete(profile)
-        selection = filteredProfiles.first?.id
+        if wasSelected {
+            selection = filteredProfiles.first?.id
+        }
     }
 
     private func connect(_ profile: ServerProfile) {
@@ -191,6 +270,7 @@ private struct WindowSizeConfigurator: NSViewRepresentable {
 
 private struct ServerListHeader: View {
     @Binding var searchText: String
+    let onSubmit: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -199,6 +279,7 @@ private struct ServerListHeader: View {
                     .foregroundStyle(.secondary)
                 TextField("Search servers", text: $searchText)
                     .textFieldStyle(.plain)
+                    .onSubmit(onSubmit)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
@@ -419,7 +500,7 @@ private struct ServerDetailView: View {
                     Spacer()
 
                     Button(role: .destructive) {
-                        confirmDelete()
+                        deleteAction()
                     } label: {
                         Label("Delete Server", systemImage: "trash")
                     }
@@ -488,21 +569,6 @@ private struct ServerDetailView: View {
         .onReceive(NotificationCenter.default.publisher(for: .ornithopterSavedSSHPasswordsDidChange)) { _ in
             refreshKeychainState()
         }
-    }
-
-    private func confirmDelete() {
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = String(format: NSLocalizedString("Delete %@?", comment: "Delete server confirmation title"), profile.displayName)
-        alert.informativeText = NSLocalizedString("This server profile will be removed from Ornithopter.", comment: "Delete server confirmation message")
-        alert.addButton(withTitle: NSLocalizedString("Delete", comment: "Delete confirmation button"))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "Cancel button"))
-
-        guard alert.runModal() == .alertFirstButtonReturn else {
-            return
-        }
-
-        deleteAction()
     }
 
     private func refreshKeychainState() {
