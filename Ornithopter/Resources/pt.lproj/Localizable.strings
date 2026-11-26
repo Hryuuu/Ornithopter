@@ -295,3 +295,11 @@
 "Telnet Server" = "Servidor Telnet";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "Informe um host para conectar";
+"Key Passphrase" = "Frase secreta da chave";
+"Enter the passphrase for %@." = "Digite a frase secreta de %@.";
+"Host Key Changed" = "Chave do host alterada";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "A chave de %@ não corresponde à salva em ~/.ssh/known_hosts. O servidor pode ter sido reinstalado ou alguém pode estar interceptando a conexão. Remova a chave antiga de known_hosts para se conectar.";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "Não é possível confirmar a autenticidade de %@.\n\nImpressão digital da chave %@:\n%@\n\nAo confiar, a chave será salva em ~/.ssh/known_hosts.";
+"Use built-in SSH client" = "Usar o cliente SSH integrado";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "Experimental. As sessões de terminal se conectam sem /usr/bin/ssh, usando uma senha ou uma chave Ed25519, RSA ou ECDSA. ~/.ssh/config e ssh-agent não são usados, e servidores com encaminhamento X11 continuam usando /usr/bin/ssh. A navegação de arquivos não muda.";
+"Experimental" = "Experimental";

@@ -295,3 +295,11 @@
 "Telnet Server" = "Serwer Telnet";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "Podaj host, aby się połączyć";
+"Key Passphrase" = "Hasło klucza";
+"Enter the passphrase for %@." = "Podaj hasło klucza %@.";
+"Host Key Changed" = "Zmieniono klucz hosta";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "Klucz %@ nie zgadza się z kluczem zapisanym w ~/.ssh/known_hosts. Serwer mógł zostać ponownie zainstalowany albo ktoś może przechwytywać połączenie. Aby się połączyć, usuń stary klucz z known_hosts.";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "Nie można potwierdzić autentyczności %@.\n\nOdcisk klucza %@:\n%@\n\nJeśli zaufasz, klucz zostanie zapisany w ~/.ssh/known_hosts.";
+"Use built-in SSH client" = "Używaj wbudowanego klienta SSH";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "Funkcja eksperymentalna. Sesje terminala łączą się bez /usr/bin/ssh, za pomocą hasła lub klucza Ed25519, RSA albo ECDSA. ~/.ssh/config i ssh-agent nie są używane, a serwery z przekazywaniem X11 nadal używają /usr/bin/ssh. Przeglądanie plików się nie zmienia.";
+"Experimental" = "Eksperymentalne";

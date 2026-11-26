@@ -295,3 +295,11 @@
 "Telnet Server" = "Telnet sunucusu";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "Bağlanmak için host girin";
+"Key Passphrase" = "Anahtar parola ifadesi";
+"Enter the passphrase for %@." = "%@ için parola ifadesini girin.";
+"Host Key Changed" = "Ana bilgisayar anahtarı değişti";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@ anahtarı ~/.ssh/known_hosts dosyasında kayıtlı anahtarla eşleşmiyor. Sunucu yeniden kurulmuş olabilir veya biri bağlantıyı dinliyor olabilir. Bağlanmak için eski anahtarı known_hosts dosyasından kaldırın.";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "%@ kimliği doğrulanamıyor.\n\n%@ anahtar parmak izi:\n%@\n\nGüvenirseniz anahtar ~/.ssh/known_hosts dosyasına kaydedilir.";
+"Use built-in SSH client" = "Yerleşik SSH istemcisini kullan";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "Deneysel. Terminal oturumları /usr/bin/ssh kullanmadan, bir parola veya Ed25519, RSA ya da ECDSA anahtarıyla bağlanır. ~/.ssh/config ve ssh-agent kullanılmaz; X11 yönlendirme açık sunucular yine /usr/bin/ssh kullanır. Dosya gezinme değişmez.";
+"Experimental" = "Deneysel";

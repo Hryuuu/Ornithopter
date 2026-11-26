@@ -9,6 +9,7 @@ import OSLog
 import SwiftUI
 
 #if canImport(SwiftTerm)
+import NIOSSH
 import SwiftTerm
 #endif
 
@@ -27,6 +28,7 @@ final class TerminalSessionRuntime {
     private var nonRunningPollCount = 0
     private var terminationPoller: DispatchSourceTimer?
     private var askPassSession: SSHAskPassSession?
+    private var builtinConnection: BuiltinSSHConnection?
     private var onRunningChanged: ((Bool) -> Void)?
     private var onNormalExit: (() -> Void)?
     private var onUnexpectedExit: ((Int32) -> Void)?
@@ -63,6 +65,7 @@ final class TerminalSessionRuntime {
         coordinator?.stopMonitoring()
         stopTerminationPoller()
         stopAskPassSession()
+        stopBuiltinConnection()
         (terminalView as? OrnithopterTerminalView)?.onFocus = nil
         terminalView?.terminate()
         terminalView?.removeFromSuperview()
@@ -128,6 +131,18 @@ final class TerminalSessionRuntime {
         didReceiveTermination = false
         nonRunningPollCount = 0
         notifyRunningChanged(true)
+
+        if BuiltinSSHSettings.shouldUse(for: profile),
+           let terminalView = terminalView as? OrnithopterTerminalView {
+            startBuiltinSession(
+                terminalView: terminalView,
+                profile: profile,
+                password: sessionPassword,
+                startupCommand: startupCommand
+            )
+            return
+        }
+
         askPassSession = SSHAskPassSession(password: sessionPassword)
 
         terminalView.startProcess(
@@ -137,6 +152,77 @@ final class TerminalSessionRuntime {
             execName: "ssh"
         )
         startTerminationPoller()
+    }
+
+    /// Runs the session over the built-in SSH client instead of /usr/bin/ssh.
+    /// The terminal view's input and size changes go to the connection.
+    private func startBuiltinSession(
+        terminalView: OrnithopterTerminalView,
+        profile: ServerProfile,
+        password: String?,
+        startupCommand: String?
+    ) {
+        let generation = generation
+        // Prompts must not run inside the SwiftUI update that attached the view.
+        DispatchQueue.main.async { [weak self, weak terminalView] in
+            guard let self, let terminalView, self.generation == generation, !self.isClosed else { return }
+
+            let offers: [NIOSSHUserAuthenticationOffer.Offer]
+            switch BuiltinSSHAuthentication.offers(for: profile, password: password) {
+            case .success(let value):
+                offers = value
+            case .failure(let error):
+                terminalView.feed(text: error.message + "\r\n")
+                self.processTerminated(exitCode: 255)
+                return
+            }
+
+            let host = profile.host.trimmingCharacters(in: .whitespacesAndNewlines)
+            let command = startupCommand?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let terminal = terminalView.getTerminal()
+            let connection = BuiltinSSHConnection(
+                options: .init(
+                    host: host,
+                    port: profile.port,
+                    username: profile.username.trimmingCharacters(in: .whitespacesAndNewlines),
+                    command: command?.isEmpty == false ? command : nil,
+                    columns: terminal.cols,
+                    rows: terminal.rows
+                ),
+                offers: offers,
+                callbacks: .init(
+                    verifyHostKey: { key, completion in
+                        BuiltinSSHHostKeyVerifier.verify(host: host, port: profile.port, key: key, completion: completion)
+                    },
+                    onData: { [weak self, weak terminalView] bytes in
+                        guard let self, self.generation == generation, !self.isClosed else { return }
+                        terminalView?.feed(byteArray: bytes[...])
+                    },
+                    onExit: { [weak self, weak terminalView] status, message in
+                        guard let self, self.generation == generation, !self.isClosed else { return }
+                        if let message {
+                            terminalView?.feed(text: "\r\n" + message + "\r\n")
+                        }
+                        self.stopBuiltinConnection()
+                        self.processTerminated(exitCode: status)
+                    }
+                )
+            )
+
+            terminalView.directInput = { [weak connection] bytes in connection?.write(bytes) }
+            terminalView.onGridSizeChange = { [weak connection] columns, rows in
+                connection?.resize(columns: columns, rows: rows)
+            }
+            self.builtinConnection = connection
+            connection.start()
+        }
+    }
+
+    private func stopBuiltinConnection() {
+        builtinConnection?.close()
+        builtinConnection = nil
+        (terminalView as? OrnithopterTerminalView)?.directInput = nil
+        (terminalView as? OrnithopterTerminalView)?.onGridSizeChange = nil
     }
 
     fileprivate func setTerminalTitle(_ title: String) {
@@ -275,8 +361,32 @@ private final class TerminalRuntimeProcessDelegate: NSObject, LocalProcessTermin
 
 final class OrnithopterTerminalView: LocalProcessTerminalView {
     var onFocus: (() -> Void)?
+    /// Set while the built-in SSH client runs this view: input goes here
+    /// instead of to a local process.
+    var directInput: ((ArraySlice<UInt8>) -> Void)?
+    /// Columns and rows, reported when they change while `directInput` is set.
+    var onGridSizeChange: ((Int, Int) -> Void)?
+    private var reportedGridSize: (columns: Int, rows: Int)?
     private var selectedForInput = false
     private var needsSelectionFocus = false
+
+    override func send(source: TerminalView, data: ArraySlice<UInt8>) {
+        if let directInput {
+            directInput(data)
+        } else {
+            super.send(source: source, data: data)
+        }
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        guard let onGridSizeChange else { return }
+        let terminal = getTerminal()
+        let size = (columns: terminal.cols, rows: terminal.rows)
+        guard reportedGridSize?.columns != size.columns || reportedGridSize?.rows != size.rows else { return }
+        reportedGridSize = size
+        onGridSizeChange(size.columns, size.rows)
+    }
 
     func updateInputSelection(_ selected: Bool) {
         if selected && !selectedForInput { needsSelectionFocus = true }

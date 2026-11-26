@@ -295,3 +295,11 @@
 "Telnet Server" = "Telnet 服务器";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "输入主机以连接";
+"Key Passphrase" = "密钥密码短语";
+"Enter the passphrase for %@." = "输入 %@ 的密码短语。";
+"Host Key Changed" = "主机密钥已更改";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@ 的密钥与 ~/.ssh/known_hosts 中保存的密钥不一致。服务器可能已重新安装，或有人可能正在拦截连接。要连接，请从 known_hosts 中删除旧密钥。";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "无法确认 %@ 的真实性。\n\n%@ 密钥指纹：\n%@\n\n信任后，密钥将保存到 ~/.ssh/known_hosts。";
+"Use built-in SSH client" = "使用内置 SSH 客户端";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "实验性功能。终端会话不经过 /usr/bin/ssh，使用密码或 Ed25519、RSA、ECDSA 密钥连接。不会使用 ~/.ssh/config 和 ssh-agent，启用 X11 转发的服务器仍使用 /usr/bin/ssh。文件浏览不受影响。";
+"Experimental" = "实验性功能";

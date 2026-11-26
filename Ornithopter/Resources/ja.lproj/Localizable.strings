@@ -295,3 +295,11 @@
 "Telnet Server" = "Telnetサーバ";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "接続するにはホストを入力してください";
+"Key Passphrase" = "鍵のパスフレーズ";
+"Enter the passphrase for %@." = "%@ のパスフレーズを入力してください。";
+"Host Key Changed" = "ホスト鍵が変更されました";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@ の鍵が ~/.ssh/known_hosts に保存されている鍵と一致しません。サーバが再インストールされたか、誰かが接続を傍受している可能性があります。接続するには known_hosts から古い鍵を削除してください。";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "%@ の真正性を確認できません。\n\n%@ 鍵のフィンガープリント:\n%@\n\n信頼すると鍵が ~/.ssh/known_hosts に保存されます。";
+"Use built-in SSH client" = "内蔵SSHクライアントを使用";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "試験的な機能です。ターミナルセッションは /usr/bin/ssh を使わず、パスワードまたは Ed25519、RSA、ECDSA 鍵で接続します。~/.ssh/config と ssh-agent は使用されず、X11転送を有効にしたサーバは引き続き /usr/bin/ssh を使用します。ファイルのブラウズは変わりません。";
+"Experimental" = "試験的な機能";

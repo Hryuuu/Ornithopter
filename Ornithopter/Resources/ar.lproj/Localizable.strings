@@ -295,3 +295,11 @@
 "Telnet Server" = "خادم Telnet";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "أدخل مضيفا للاتصال";
+"Key Passphrase" = "عبارة مرور المفتاح";
+"Enter the passphrase for %@." = "أدخل عبارة المرور لـ %@.";
+"Host Key Changed" = "تغيّر مفتاح المضيف";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "مفتاح %@ لا يطابق المفتاح المحفوظ في ~/.ssh/known_hosts. ربما أُعيد تثبيت الخادم، أو ربما يعترض أحدهم الاتصال. لإجراء الاتصال، أزل المفتاح القديم من known_hosts.";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "تعذر التحقق من أصالة %@.\n\nبصمة مفتاح %@:\n%@\n\nعند الوثوق به، سيُحفظ المفتاح في ~/.ssh/known_hosts.";
+"Use built-in SSH client" = "استخدام عميل SSH المدمج";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "ميزة تجريبية. تتصل جلسات الطرفية دون /usr/bin/ssh باستخدام كلمة مرور أو مفتاح Ed25519 أو RSA أو ECDSA. لا يُستخدم ~/.ssh/config ولا ssh-agent، وتظل الخوادم التي فُعّل فيها تمرير X11 تستخدم /usr/bin/ssh. لا يتغير تصفح الملفات.";
+"Experimental" = "تجريبي";

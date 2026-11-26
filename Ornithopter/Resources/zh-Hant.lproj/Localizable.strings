@@ -295,3 +295,11 @@
 "Telnet Server" = "Telnet 伺服器";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "輸入主機以連線";
+"Key Passphrase" = "金鑰密語";
+"Enter the passphrase for %@." = "輸入 %@ 的密語。";
+"Host Key Changed" = "主機金鑰已變更";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@ 的金鑰與 ~/.ssh/known_hosts 中儲存的金鑰不符。伺服器可能已重新安裝，或有人可能正在攔截連線。若要連線，請從 known_hosts 刪除舊金鑰。";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "無法確認 %@ 的真實性。\n\n%@ 金鑰指紋：\n%@\n\n信任後，金鑰會儲存到 ~/.ssh/known_hosts。";
+"Use built-in SSH client" = "使用內建 SSH 用戶端";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "實驗性功能。終端機工作階段不經由 /usr/bin/ssh，而以密碼或 Ed25519、RSA、ECDSA 金鑰連線。不會使用 ~/.ssh/config 和 ssh-agent，啟用 X11 轉送的伺服器仍使用 /usr/bin/ssh。檔案瀏覽不受影響。";
+"Experimental" = "實驗性功能";

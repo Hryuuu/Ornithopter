@@ -7,6 +7,15 @@ zsh Tests/run-regressions.sh
 zsh Tests/run-explorer-regressions.sh
 ```
 
+The built-in SSH client has its own suite, a Swift package under `Tests/BuiltinSSH`
+that compiles the client sources against a local SwiftNIO SSH test server. It
+generates throwaway keys with `ssh-keygen` on each run and needs network access
+the first time to fetch the packages:
+
+```sh
+zsh Tests/run-builtin-ssh-regressions.sh
+```
+
 The explorer suite uses a local SFTP subprocess and injected directory responses;
 no saved server profiles or credentials are used. It covers filename/type parsing,
 stale responses, link resolution, native selection and double-click actions,

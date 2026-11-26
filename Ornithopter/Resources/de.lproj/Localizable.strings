@@ -295,3 +295,11 @@
 "Telnet Server" = "Telnet-Server";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "Host zum Verbinden eingeben";
+"Key Passphrase" = "Schlüssel-Passphrase";
+"Enter the passphrase for %@." = "Geben Sie die Passphrase für %@ ein.";
+"Host Key Changed" = "Hostschlüssel geändert";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "Der Schlüssel für %@ stimmt nicht mit dem in ~/.ssh/known_hosts gespeicherten überein. Der Server wurde möglicherweise neu installiert, oder jemand fängt die Verbindung ab. Entfernen Sie den alten Schlüssel aus known_hosts, um eine Verbindung herzustellen.";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "Die Echtheit von %@ kann nicht bestätigt werden.\n\n%@-Schlüssel-Fingerabdruck:\n%@\n\nWenn Sie vertrauen, wird der Schlüssel in ~/.ssh/known_hosts gespeichert.";
+"Use built-in SSH client" = "Integrierten SSH-Client verwenden";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "Experimentell. Terminalsitzungen verbinden sich ohne /usr/bin/ssh mit einem Passwort oder einem Ed25519-, RSA- oder ECDSA-Schlüssel. ~/.ssh/config und ssh-agent werden nicht verwendet, und Server mit X11-Weiterleitung nutzen weiterhin /usr/bin/ssh. Das Durchsuchen von Dateien bleibt unverändert.";
+"Experimental" = "Experimentell";

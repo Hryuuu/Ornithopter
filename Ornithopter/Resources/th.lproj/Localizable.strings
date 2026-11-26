@@ -295,3 +295,11 @@
 "Telnet Server" = "เซิร์ฟเวอร์ Telnet";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "ป้อนโฮสต์เพื่อเชื่อมต่อ";
+"Key Passphrase" = "วลีรหัสผ่านของคีย์";
+"Enter the passphrase for %@." = "ป้อนวลีรหัสผ่านสำหรับ %@";
+"Host Key Changed" = "คีย์โฮสต์มีการเปลี่ยนแปลง";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "คีย์ของ %@ ไม่ตรงกับคีย์ที่บันทึกไว้ใน ~/.ssh/known_hosts เซิร์ฟเวอร์อาจถูกติดตั้งใหม่ หรืออาจมีผู้ดักฟังการเชื่อมต่อ หากต้องการเชื่อมต่อ ให้ลบคีย์เก่าออกจาก known_hosts";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "ไม่สามารถยืนยันความถูกต้องของ %@ ได้\n\nลายนิ้วมือคีย์ %@:\n%@\n\nหากเชื่อถือ คีย์จะถูกบันทึกไว้ใน ~/.ssh/known_hosts";
+"Use built-in SSH client" = "ใช้ไคลเอ็นต์ SSH ในตัว";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "ฟีเจอร์ทดลอง เซสชันเทอร์มินัลจะเชื่อมต่อโดยไม่ใช้ /usr/bin/ssh ด้วยรหัสผ่านหรือคีย์ Ed25519, RSA หรือ ECDSA ไม่ใช้ ~/.ssh/config และ ssh-agent และเซิร์ฟเวอร์ที่เปิดการส่งต่อ X11 ยังคงใช้ /usr/bin/ssh การเรียกดูไฟล์ไม่เปลี่ยนแปลง";
+"Experimental" = "ทดลอง";

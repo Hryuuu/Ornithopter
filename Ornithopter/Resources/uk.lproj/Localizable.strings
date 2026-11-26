@@ -295,3 +295,11 @@
 "Telnet Server" = "Telnet-сервер";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "Введіть хост для підключення";
+"Key Passphrase" = "Парольна фраза ключа";
+"Enter the passphrase for %@." = "Введіть парольну фразу для %@.";
+"Host Key Changed" = "Ключ хоста змінився";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "Ключ %@ не збігається з ключем, збереженим у ~/.ssh/known_hosts. Можливо, сервер перевстановили або хтось перехоплює з'єднання. Щоб підключитися, видаліть старий ключ із known_hosts.";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "Не вдається підтвердити справжність %@.\n\nВідбиток ключа %@:\n%@\n\nЯкщо довіряти, ключ буде збережено в ~/.ssh/known_hosts.";
+"Use built-in SSH client" = "Використовувати вбудований клієнт SSH";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "Експериментальна функція. Сеанси термінала підключаються без /usr/bin/ssh, за паролем або ключем Ed25519, RSA чи ECDSA. ~/.ssh/config і ssh-agent не використовуються, а сервери з переадресацією X11 і далі використовують /usr/bin/ssh. Перегляд файлів не змінюється.";
+"Experimental" = "Експериментальні функції";

@@ -100,6 +100,7 @@ private struct OrnithopterSettingsView: View {
     @AppStorage("defaultIdentityFile") private var defaultIdentityFile = AppPreferenceDefaults.defaultIdentityFile
     @AppStorage("autoCloseTerminalTabOnNormalExit") private var autoCloseTerminalTabOnNormalExit = AppPreferenceDefaults.autoCloseTerminalTabOnNormalExit
     @AppStorage("supportedTextFilePatterns") private var supportedTextFilePatterns = AppPreferenceDefaults.supportedTextFilePatterns
+    @AppStorage(BuiltinSSHSettings.defaultsKey) private var useBuiltinSSHClient = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -202,6 +203,23 @@ private struct OrnithopterSettingsView: View {
                 Text("Terminal")
             }
 
+            GroupBox {
+                VStack(alignment: .leading, spacing: 8) {
+                    SettingsSwitchRow(
+                        title: "Use built-in SSH client",
+                        isOn: $useBuiltinSSHClient
+                    )
+
+                    Text("Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(4)
+            } label: {
+                Text("Experimental")
+            }
+
             HStack {
                 Spacer()
 
@@ -225,6 +243,7 @@ private struct OrnithopterSettingsView: View {
         defaultIdentityFile = AppPreferenceDefaults.defaultIdentityFile
         autoCloseTerminalTabOnNormalExit = AppPreferenceDefaults.autoCloseTerminalTabOnNormalExit
         supportedTextFilePatterns = AppPreferenceDefaults.supportedTextFilePatterns
+        useBuiltinSSHClient = false
     }
 
     private func removeAllSavedPasswords() {

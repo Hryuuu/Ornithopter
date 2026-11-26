@@ -295,3 +295,11 @@
 "Telnet Server" = "Máy chủ Telnet";
 "Raw TCP" = "Raw TCP";
 "Enter a host to connect" = "Nhập máy chủ để kết nối";
+"Key Passphrase" = "Cụm mật khẩu của khóa";
+"Enter the passphrase for %@." = "Nhập cụm mật khẩu cho %@.";
+"Host Key Changed" = "Khóa máy chủ đã thay đổi";
+"The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "Khóa của %@ không khớp với khóa đã lưu trong ~/.ssh/known_hosts. Máy chủ có thể đã được cài lại, hoặc ai đó có thể đang chặn kết nối. Hãy xóa khóa cũ khỏi known_hosts để kết nối.";
+"The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "Không thể xác nhận tính xác thực của %@.\n\nDấu vân tay khóa %@:\n%@\n\nNếu tin cậy, khóa sẽ được lưu vào ~/.ssh/known_hosts.";
+"Use built-in SSH client" = "Dùng trình khách SSH tích hợp";
+"Experimental. Terminal sessions connect without /usr/bin/ssh, using a password or an Ed25519, RSA or ECDSA key. ~/.ssh/config and ssh-agent are not used, and servers with X11 forwarding still use /usr/bin/ssh. File browsing is unchanged." = "Thử nghiệm. Phiên terminal kết nối mà không qua /usr/bin/ssh, bằng mật khẩu hoặc khóa Ed25519, RSA hay ECDSA. Không dùng ~/.ssh/config và ssh-agent, và máy chủ bật chuyển tiếp X11 vẫn dùng /usr/bin/ssh. Duyệt tệp không thay đổi.";
+"Experimental" = "Thử nghiệm";
