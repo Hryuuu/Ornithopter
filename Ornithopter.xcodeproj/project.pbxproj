@@ -406,14 +406,14 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		7C1D6B012FE6C10000D00001 /* CLibssh2 */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = CLibssh2;
-		};
 		6B6A6C002FE4A10000A00001 /* SwiftTerm */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 6B6A6BFF2FE4A10000A00001 /* XCRemoteSwiftPackageReference "SwiftTerm" */;
 			productName = SwiftTerm;
+		};
+		7C1D6B012FE6C10000D00001 /* CLibssh2 */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CLibssh2;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
