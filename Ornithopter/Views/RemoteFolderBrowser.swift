@@ -146,6 +146,13 @@ private nonisolated final class RsyncProgressParser: @unchecked Sendable {
     }
 }
 
+private nonisolated final class BackgroundResultBox<Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Value?
+    func set(_ value: Value) { lock.lock(); self.value = value; lock.unlock() }
+    func get() -> Value? { lock.lock(); defer { lock.unlock() }; return value }
+}
+
 private final class RemoteFolderChooserController: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSWindowDelegate {
     enum Action {
         case choose
@@ -163,6 +170,8 @@ private final class RemoteFolderChooserController: NSObject, NSTableViewDataSour
     weak var messageLabel: NSTextField?
     weak var pathField: NSTextField?
     weak var emptyLabel: NSTextField?
+    var buttons: [NSButton] = []
+    private(set) var isBusy = false
 
     init(folders: [RemoteFileItem]) {
         self.folders = folders
@@ -210,6 +219,20 @@ private final class RemoteFolderChooserController: NSObject, NSTableViewDataSour
         cell.textField = textField
 
         return cell
+    }
+
+    /// While a remote request runs, the panel stays responsive (so SSH prompts
+    /// can appear) but ignores actions and cannot be closed.
+    func setBusy(_ busy: Bool, message: String? = nil) {
+        isBusy = busy
+        buttons.forEach { $0.isEnabled = !busy }
+        tableView.isEnabled = !busy
+        if let message { messageLabel?.stringValue = message }
+        if busy { emptyLabel?.isHidden = true }
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        !isBusy
     }
 
     func update(path: String, message: String, folders: [RemoteFileItem]) {
@@ -262,6 +285,7 @@ private final class RemoteFolderChooserController: NSObject, NSTableViewDataSour
     }
 
     private func finish(_ action: Action) {
+        guard !isBusy else { return }
         self.action = action
         NSApp.stopModal()
         switch action {
@@ -306,6 +330,14 @@ final class RemoteFileStore: ObservableObject {
 
     private var hasActiveFileOperation: Bool {
         !downloadingPaths.isEmpty || !uploadingPaths.isEmpty || !movingPaths.isEmpty
+    }
+
+    /// Only one transfer runs at a time; tell the user instead of ignoring them.
+    private func rejectIfFileOperationActive() -> Bool {
+        guard hasActiveFileOperation else { return false }
+        NSSound.beep()
+        status = Self.localized("Another file operation is in progress.")
+        return true
     }
 
     private nonisolated static func localized(_ key: String) -> String {
@@ -803,7 +835,7 @@ final class RemoteFileStore: ObservableObject {
     }
 
     func delete(_ items: [RemoteFileItem]) {
-        guard !hasActiveFileOperation else { return }
+        guard !rejectIfFileOperationActive() else { return }
         let itemsToDelete = uniqueItems(items)
         guard !itemsToDelete.isEmpty, confirmDelete(itemsToDelete) else {
             return
@@ -853,7 +885,7 @@ final class RemoteFileStore: ObservableObject {
     }
 
     private func downloadSingle(_ item: RemoteFileItem) {
-        guard !hasActiveFileOperation else { return }
+        guard !rejectIfFileOperationActive() else { return }
         guard let destination = askDownloadDestination(for: item) else {
             return
         }
@@ -900,7 +932,7 @@ final class RemoteFileStore: ObservableObject {
     }
 
     func download(_ items: [RemoteFileItem]) {
-        guard !hasActiveFileOperation else { return }
+        guard !rejectIfFileOperationActive() else { return }
         let itemsToDownload = uniqueItems(items)
         guard !itemsToDownload.isEmpty,
               let destination = askDownloadDirectory() else {
@@ -954,7 +986,7 @@ final class RemoteFileStore: ObservableObject {
     }
 
     func makeFilePromise(for item: RemoteFileItem) -> RemoteFilePromiseProvider? {
-        guard !hasActiveFileOperation else { return nil }
+        guard !rejectIfFileOperationActive() else { return nil }
         let items = dragItems(for: item)
         let provider = dragItemProvider(for: item)
         guard let token = AppDragRegistry.activeRemoteFilePayload?.token else { return nil }
@@ -1192,7 +1224,7 @@ final class RemoteFileStore: ObservableObject {
         remoteDirectory: String,
         reloadTargetDirectory: Bool = false
     ) {
-        guard !hasActiveFileOperation, !itemsToCopy.isEmpty else { return }
+        guard !itemsToCopy.isEmpty, !rejectIfFileOperationActive() else { return }
         let sourceProfile = sourceProfile ?? profile
         let sourcePassword = sourcePassword ?? sessionPassword
         let remoteDirectory = Self.normalizedRemoteBrowserPath(remoteDirectory)
@@ -1269,7 +1301,7 @@ final class RemoteFileStore: ObservableObject {
     }
 
     private func move(_ items: [RemoteFileItem], to remoteDirectory: String) {
-        guard !hasActiveFileOperation else { return }
+        guard !rejectIfFileOperationActive() else { return }
         let itemsToMove = uniqueItems(items)
         let destinationDirectory = remoteDirectory
         guard !itemsToMove.isEmpty else {
@@ -1336,7 +1368,7 @@ final class RemoteFileStore: ObservableObject {
     }
 
     private func upload(_ urls: [URL], to remoteDirectory: String) {
-        guard !hasActiveFileOperation else { return }
+        guard !rejectIfFileOperationActive() else { return }
         if let message = Self.validateUploadSources(urls).message {
             status = message
             return
@@ -1585,7 +1617,8 @@ final class RemoteFileStore: ObservableObject {
             input: commands,
             profile: profile,
             password: password,
-            timeoutMessage: localized("SFTP download timed out")
+            timeoutMessage: localized("SFTP download timed out"),
+            overallTimeout: nil
         ) {
         case .success(let result):
             guard result.terminationStatus == 0 else {
@@ -1662,7 +1695,7 @@ final class RemoteFileStore: ObservableObject {
         performItems(items, names: items.map(\.name)) { item in
             let option = item.isDirectory ? "-R " : ""
             let command = "get \(option)\(sftpQuoted(item.path)) \(sftpQuoted(destination.path))"
-            return runSFTPCommands(command, profile: profile, password: password, fallbackMessage: "SFTP download failed")
+            return runSFTPCommands(command, profile: profile, password: password, fallbackMessage: "SFTP download failed", overallTimeout: nil)
         }
     }
 
@@ -1753,7 +1786,7 @@ final class RemoteFileStore: ObservableObject {
             let remoteTarget = joined(remoteDirectory, url.lastPathComponent)
             let option = isDirectory(url) ? "-R " : ""
             let command = "put \(option)\(sftpQuoted(url.path)) \(sftpQuoted(remoteTarget))"
-            return runSFTPCommands(command, profile: profile, password: password, fallbackMessage: "SFTP upload failed")
+            return runSFTPCommands(command, profile: profile, password: password, fallbackMessage: "SFTP upload failed", overallTimeout: nil)
         }
     }
 
@@ -1771,12 +1804,22 @@ final class RemoteFileStore: ObservableObject {
     }
 
     private nonisolated static func remoteTransferUnitCount(forDirectory path: String, profile: ServerProfile, password: String?) -> Result<Int, RemoteFileError> {
+        // One connection for the whole tree instead of one per directory.
+        let command = "find \(SSHCommandBuilder.shellQuotedArgument(path)) ! -type d | wc -l"
+        if case .success(let output) = remoteCommandOutput(command, profile: profile, password: password, overallTimeout: 120),
+           let count = Int(output.trimmingCharacters(in: .whitespacesAndNewlines)) {
+            return .success(count)
+        }
+        return remoteTransferUnitCountWithSFTP(forDirectory: path, profile: profile, password: password)
+    }
+
+    private nonisolated static func remoteTransferUnitCountWithSFTP(forDirectory path: String, profile: ServerProfile, password: String?) -> Result<Int, RemoteFileError> {
         switch loadDirectory(profile: profile, path: path, password: password) {
         case .success(let items):
             var count = 0
             for item in items {
                 if item.isDirectory {
-                    switch remoteTransferUnitCount(forDirectory: item.path, profile: profile, password: password) {
+                    switch remoteTransferUnitCountWithSFTP(forDirectory: item.path, profile: profile, password: password) {
                     case .success(let childCount):
                         count += childCount
                     case .failure(let error):
@@ -2020,7 +2063,7 @@ final class RemoteFileStore: ObservableObject {
         if case .failure(let error) = checkRemotePermissions(requests, profile: profile, password: password) { return .failure(error) }
         return performItems(items, names: items.map(\.name)) { item in
             let command = "cp -R -- \(shellQuoted(item.path)) \(shellQuoted(remoteDirectory))"
-            return runRemoteCommand(command, profile: profile, password: password, fallbackMessage: "Remote copy failed")
+            return runRemoteCommand(command, profile: profile, password: password, fallbackMessage: "Remote copy failed", overallTimeout: nil)
         }
     }
 
@@ -2166,9 +2209,18 @@ final class RemoteFileStore: ObservableObject {
             return runSFTPCommands("rm \(sftpQuoted(item.path))", profile: profile, password: password, fallbackMessage: "SFTP delete failed")
         }
 
+        if !["", ".", "..", "/", "~"].contains(item.path) {
+            let command = "rm -rf -- \(SSHCommandBuilder.shellQuotedArgument(item.path))"
+            if case .success = runRemoteCommand(command, profile: profile, password: password, fallbackMessage: "Remote delete failed", overallTimeout: nil) {
+                return .success(())
+            }
+            // SFTP-only accounts (or a partial failure) continue with SFTP,
+            // which also reports the precise failing path.
+        }
+
         switch recursiveDeleteCommands(for: item.path, profile: profile, password: password) {
         case .success(let commands):
-            return runSFTPCommands(commands.joined(separator: "\n"), profile: profile, password: password, fallbackMessage: "SFTP delete failed")
+            return runSFTPCommands(commands.joined(separator: "\n"), profile: profile, password: password, fallbackMessage: "SFTP delete failed", overallTimeout: nil)
         case .failure(let error):
             return .failure(error)
         }
@@ -2197,6 +2249,15 @@ final class RemoteFileStore: ObservableObject {
         var pending = Array(zip(items, destinations))
         while let (item, destination) = pending.popLast() {
             guard item.isDirectory, FileManager.default.fileExists(atPath: destination.path) else { continue }
+            if case .success(let relativePaths) = remoteRelativeEntries(under: item.path, profile: profile, password: password) {
+                // Pre-order listing: check entries whose local parent exists,
+                // matching the per-directory walk below.
+                let targets = relativePaths
+                    .map { destination.appendingPathComponent($0) }
+                    .filter { FileManager.default.fileExists(atPath: $0.deletingLastPathComponent().path) }
+                issues.append(contentsOf: FilePermissionPreflight.localWriteIssues(targets))
+                continue
+            }
             switch loadDirectory(profile: profile, path: item.path, password: password) {
             case .failure(let error): return .failure(error)
             case .success(let children):
@@ -2285,12 +2346,51 @@ final class RemoteFileStore: ObservableObject {
         }
     }
 
-    private nonisolated static func runSFTPCommands(_ commands: String, profile: ServerProfile, password: String?, fallbackMessage: String) -> Result<Void, RemoteFileError> {
+    private nonisolated static let remoteOutputMarker = "ORNITHOPTER_OUTPUT_V1\0"
+
+    /// Runs a shell command over SSH and returns what it printed after a marker,
+    /// so text printed by the user's login scripts is ignored.
+    private nonisolated static func remoteCommandOutput(_ command: String, profile: ServerProfile, password: String?, overallTimeout: TimeInterval?) -> Result<String, RemoteFileError> {
+        let askPassSession = SSHAskPassSession(password: password)
+        defer { askPassSession?.stop() }
+
+        let result = runProcess(
+            executablePath: "/usr/bin/ssh",
+            arguments: SSHCommandBuilder.remoteCommandArguments(for: profile, command: "printf 'ORNITHOPTER_OUTPUT_V1\\000'; " + command, allowPassword: password != nil),
+            environment: remoteProcessEnvironment(askPassSession: askPassSession),
+            input: nil,
+            timeoutMessage: localized("Remote command timed out"),
+            overallTimeout: overallTimeout
+        )
+        switch result {
+        case .success(let output):
+            guard output.terminationStatus == 0, let range = output.outputText.range(of: remoteOutputMarker) else {
+                let message = output.errorText.trimmingCharacters(in: .whitespacesAndNewlines)
+                return .failure(RemoteFileError(message: message.isEmpty ? "Remote command failed" : message))
+            }
+            return .success(String(output.outputText[range.upperBound...]))
+        case .failure(let error):
+            return .failure(error)
+        }
+    }
+
+    /// Every entry below `path`, relative to it, in pre-order, from one command.
+    private nonisolated static func remoteRelativeEntries(under path: String, profile: ServerProfile, password: String?) -> Result<[String], RemoteFileError> {
+        let command = "cd \(SSHCommandBuilder.shellQuotedArgument(path)) && find . ! -path . -exec printf '%s\\000' {} +"
+        return remoteCommandOutput(command, profile: profile, password: password, overallTimeout: 120).map { output in
+            output.split(separator: "\0").map { entry in
+                entry.hasPrefix("./") ? String(entry.dropFirst(2)) : String(entry)
+            }
+        }
+    }
+
+    private nonisolated static func runSFTPCommands(_ commands: String, profile: ServerProfile, password: String?, fallbackMessage: String, overallTimeout: TimeInterval? = 20) -> Result<Void, RemoteFileError> {
         let result = runSFTPProcess(
             input: commands + "\nquit\n",
             profile: profile,
             password: password,
-            timeoutMessage: localizedFormat("%@: timed out", fallbackMessage)
+            timeoutMessage: localizedFormat("%@: timed out", fallbackMessage),
+            overallTimeout: overallTimeout
         )
 
         switch result {
@@ -2307,8 +2407,8 @@ final class RemoteFileStore: ObservableObject {
         }
     }
 
-    private nonisolated static func runRemoteCommand(_ command: String, profile: ServerProfile, password: String?, fallbackMessage: String) -> Result<Void, RemoteFileError> {
-        runRemoteCommandWithOutput(command, profile: profile, password: password, fallbackMessage: fallbackMessage)
+    private nonisolated static func runRemoteCommand(_ command: String, profile: ServerProfile, password: String?, fallbackMessage: String, overallTimeout: TimeInterval? = 20) -> Result<Void, RemoteFileError> {
+        runRemoteCommandWithOutput(command, profile: profile, password: password, fallbackMessage: fallbackMessage, overallTimeout: overallTimeout)
     }
 
     private nonisolated static func runRemoteCommandWithOutput(
@@ -2348,7 +2448,9 @@ final class RemoteFileStore: ObservableObject {
         }
     }
 
-    private nonisolated static func runSFTPProcess(input: String, profile: ServerProfile, password: String?, timeoutMessage: String) -> Result<RemoteSubprocessResult, RemoteFileError> {
+    /// `overallTimeout` bounds quick metadata commands. Transfers pass nil and
+    /// rely on SSH keepalives to detect a dead connection instead.
+    private nonisolated static func runSFTPProcess(input: String, profile: ServerProfile, password: String?, timeoutMessage: String, overallTimeout: TimeInterval? = 20) -> Result<RemoteSubprocessResult, RemoteFileError> {
         let askPassSession = SSHAskPassSession(password: password)
         defer {
             askPassSession?.stop()
@@ -2359,7 +2461,8 @@ final class RemoteFileStore: ObservableObject {
             arguments: SSHCommandBuilder.sftpArguments(for: profile, allowPassword: password != nil),
             environment: remoteProcessEnvironment(askPassSession: askPassSession),
             input: input,
-            timeoutMessage: timeoutMessage
+            timeoutMessage: timeoutMessage,
+            overallTimeout: overallTimeout
         )
     }
 
@@ -2401,7 +2504,7 @@ final class RemoteFileStore: ObservableObject {
             try errorCollector.start(readingFrom: errorPipe.fileHandleForReading)
 
             if let input, let inputPipe {
-                try ProcessPipeWriter.write(Data(input.utf8), to: inputPipe.fileHandleForWriting.fileDescriptor, timeout: overallTimeout ?? 20)
+                try ProcessPipeWriter.write(Data(input.utf8), to: inputPipe.fileHandleForWriting.fileDescriptor, timeout: overallTimeout ?? .infinity)
                 try? inputPipe.fileHandleForWriting.close()
             }
 
@@ -2490,9 +2593,10 @@ final class RemoteFileStore: ObservableObject {
     }
 
     private nonisolated static func temporaryDragDestination(for items: [RemoteFileItem], draggedItem: RemoteFileItem) -> URL {
-        let folder = FileManager.default.temporaryDirectory
+        let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("OrnithopterDragDownloads", isDirectory: true)
-            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        removeStaleTemporaryFolders(in: root)
+        let folder = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
         guard items.count > 1 else {
@@ -2500,6 +2604,23 @@ final class RemoteFileStore: ObservableObject {
         }
 
         return folder.appendingPathComponent("Ornithopter Selection", isDirectory: true)
+    }
+
+    /// Drop receivers may read a promised file after the drag ends, so keep
+    /// recent downloads and remove only ones left over from earlier drags.
+    private nonisolated static func removeStaleTemporaryFolders(in root: URL, olderThan age: TimeInterval = 6 * 60 * 60) {
+        let manager = FileManager.default
+        guard let folders = try? manager.contentsOfDirectory(at: root, includingPropertiesForKeys: [.contentModificationDateKey]) else {
+            return
+        }
+
+        let cutoff = Date().addingTimeInterval(-age)
+        for folder in folders {
+            let modified = (try? folder.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            if modified < cutoff {
+                try? manager.removeItem(at: folder)
+            }
+        }
     }
 
     private nonisolated static func remoteProcessEnvironment(askPassSession: SSHAskPassSession?) -> [String: String] {
@@ -2596,8 +2717,12 @@ final class RemoteFileStore: ObservableObject {
     }
 
     private nonisolated static func sftpQuoted(_ value: String) -> String {
+        // sftp starts in the home directory, so "~/x" is "x". Converting keeps
+        // every path inside quotes, where sftp treats glob characters literally.
+        var value = value
         if value == "~" || value.hasPrefix("~/") {
-            return value.replacingOccurrences(of: " ", with: "\\ ")
+            let relative = String(value.dropFirst(value == "~" ? 1 : 2))
+            value = relative.isEmpty ? "." : relative
         }
 
         return "\"\(value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\""))\""
@@ -2662,13 +2787,16 @@ final class RemoteFileStore: ObservableObject {
 
     private func askRemoteDirectory(profile targetProfile: ServerProfile, password: String?) -> String? {
         var path = Self.normalizedRemoteBrowserPath(targetProfile.remotePath)
-        var state = remoteFolderChooserState(profile: targetProfile, path: path, password: password)
         let chooser = makeRemoteFolderChooser(
             profileName: targetProfile.displayName,
             path: path,
-            message: state.message,
-            folders: state.folders
+            message: Self.localized("Loading..."),
+            folders: []
         )
+        defer { chooser.panel.orderOut(nil) }
+
+        var state = remoteFolderChooserState(chooser, profile: targetProfile, path: path, password: password)
+        chooser.controller.update(path: path, message: state.message, folders: state.folders)
 
         while true {
             chooser.controller.action = .cancel
@@ -2680,15 +2808,15 @@ final class RemoteFileStore: ObservableObject {
             case .open:
                 if let selectedPath = chooser.controller.selectedFolderPath {
                     path = Self.normalizedRemoteBrowserPath(selectedPath)
-                    state = remoteFolderChooserState(profile: targetProfile, path: path, password: password)
+                    state = remoteFolderChooserState(chooser, profile: targetProfile, path: path, password: password)
                     chooser.controller.update(path: path, message: state.message, folders: state.folders)
                 }
             case .up:
                 path = Self.parentPath(path)
-                state = remoteFolderChooserState(profile: targetProfile, path: path, password: password)
+                state = remoteFolderChooserState(chooser, profile: targetProfile, path: path, password: password)
                 chooser.controller.update(path: path, message: state.message, folders: state.folders)
             case .refresh:
-                state = remoteFolderChooserState(profile: targetProfile, path: path, password: password)
+                state = remoteFolderChooserState(chooser, profile: targetProfile, path: path, password: password)
                 chooser.controller.update(path: path, message: state.message, folders: state.folders)
             case .newFolder:
                 guard let folderName = askRemoteNewFolderName(in: path, existingItems: state.items) else {
@@ -2696,10 +2824,13 @@ final class RemoteFileStore: ObservableObject {
                 }
 
                 let newPath = Self.joined(path, folderName)
-                switch Self.makeDirectory(newPath, profile: targetProfile, password: password) {
+                let result = runWhileChooserBusy(chooser, message: Self.localizedFormat("Creating %@...", folderName)) {
+                    Self.makeDirectory(newPath, profile: targetProfile, password: password)
+                }
+                switch result {
                 case .success:
                     path = newPath
-                    state = remoteFolderChooserState(profile: targetProfile, path: path, password: password)
+                    state = remoteFolderChooserState(chooser, profile: targetProfile, path: path, password: password)
                     chooser.controller.update(path: path, message: state.message, folders: state.folders)
                 case .failure(let error):
                     status = "\(folderName): \(error.localizedDescription)"
@@ -2712,11 +2843,15 @@ final class RemoteFileStore: ObservableObject {
     }
 
     private func remoteFolderChooserState(
+        _ chooser: (panel: NSPanel, controller: RemoteFolderChooserController),
         profile targetProfile: ServerProfile,
         path: String,
         password: String?
     ) -> (items: [RemoteFileItem], folders: [RemoteFileItem], message: String) {
-        let itemsResult = Self.loadDirectory(profile: targetProfile, path: path, password: password)
+        chooser.controller.pathField?.stringValue = path
+        let itemsResult = runWhileChooserBusy(chooser, message: Self.localized("Loading...")) {
+            Self.loadDirectory(profile: targetProfile, path: path, password: password)
+        }
         switch itemsResult {
         case .success(let loadedItems):
             self.status = Self.localizedFormat("%@: %d items", path, visibleItems(loadedItems).count)
@@ -2727,6 +2862,28 @@ final class RemoteFileStore: ObservableObject {
             )
         case .failure(let error):
             return (items: [], folders: [], message: "\(path): \(error.localizedDescription)")
+        }
+    }
+
+    /// Runs a blocking SSH/SFTP request off the main thread while keeping the
+    /// chooser in a modal session. The main queue keeps draining, so askpass
+    /// prompts (host key, passphrase, 2FA) can be shown and answered.
+    private func runWhileChooserBusy<T>(
+        _ chooser: (panel: NSPanel, controller: RemoteFolderChooserController),
+        message: String,
+        _ work: @escaping @Sendable () -> T
+    ) -> T {
+        let box = BackgroundResultBox<T>()
+        chooser.controller.setBusy(true, message: message)
+        defer { chooser.controller.setBusy(false) }
+        DispatchQueue.global(qos: .userInitiated).async { box.set(work()) }
+
+        let session = NSApp.beginModalSession(for: chooser.panel)
+        defer { NSApp.endModalSession(session) }
+        while true {
+            if let value = box.get() { return value }
+            _ = NSApp.runModalSession(session)
+            _ = RunLoop.current.run(mode: .modalPanel, before: Date(timeIntervalSinceNow: 0.05))
         }
     }
 
@@ -2783,16 +2940,19 @@ final class RemoteFileStore: ObservableObject {
         upButton.frame = NSRect(x: 20, y: 290, width: 72, height: 28)
         upButton.bezelStyle = .rounded
         content.addSubview(upButton)
+        controller.buttons.append(upButton)
 
         let refreshButton = NSButton(title: Self.localized("Refresh"), target: controller, action: #selector(RemoteFolderChooserController.refresh))
         refreshButton.frame = NSRect(x: 100, y: 290, width: 88, height: 28)
         refreshButton.bezelStyle = .rounded
         content.addSubview(refreshButton)
+        controller.buttons.append(refreshButton)
 
         let newFolderButton = NSButton(title: Self.localized("New Folder..."), target: controller, action: #selector(RemoteFolderChooserController.newFolder))
         newFolderButton.frame = NSRect(x: 196, y: 290, width: 116, height: 28)
         newFolderButton.bezelStyle = .rounded
         content.addSubview(newFolderButton)
+        controller.buttons.append(newFolderButton)
 
         let scrollView = NSScrollView(frame: NSRect(x: 20, y: 70, width: 520, height: 214))
         scrollView.hasVerticalScroller = true
@@ -2827,6 +2987,7 @@ final class RemoteFileStore: ObservableObject {
         cancelButton.bezelStyle = .rounded
         cancelButton.autoresizingMask = [.minXMargin, .maxYMargin]
         content.addSubview(cancelButton)
+        controller.buttons.append(cancelButton)
 
         let chooseButton = NSButton(title: Self.localized("Choose This Folder"), target: controller, action: #selector(RemoteFolderChooserController.chooseFolder))
         chooseButton.frame = NSRect(x: 436, y: 24, width: 104, height: 30)
@@ -2834,6 +2995,7 @@ final class RemoteFileStore: ObservableObject {
         chooseButton.keyEquivalent = "\r"
         chooseButton.autoresizingMask = [.minXMargin, .maxYMargin]
         content.addSubview(chooseButton)
+        controller.buttons.append(chooseButton)
 
         return (panel, controller)
     }

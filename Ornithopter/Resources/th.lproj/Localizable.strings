@@ -68,10 +68,10 @@
 "Reconnect" = "เชื่อมต่อใหม่";
 "Cancel" = "ยกเลิก";
 "Close this SSH window?" = "ปิดหน้าต่าง SSH นี้หรือไม่?";
-"Open terminal tabs will receive an exit command and disconnect." = "แท็บเทอร์มินัลที่เปิดอยู่จะได้รับคำสั่ง exit แล้วตัดการเชื่อมต่อ";
+"Open terminal tabs will be disconnected." = "แท็บเทอร์มินัลที่เปิดอยู่จะถูกตัดการเชื่อมต่อ";
 "Close Window" = "ปิดหน้าต่าง";
 "Close this terminal tab?" = "ปิดแท็บเทอร์มินัลนี้หรือไม่?";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "แท็บเทอร์มินัล \"%@\" ยังทำงานอยู่ จะได้รับคำสั่ง exit แล้วตัดการเชื่อมต่อ";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "แท็บเทอร์มินัล \"%@\" ยังทำงานอยู่ จะถูกตัดการเชื่อมต่อ";
 "Close Tab" = "ปิดแท็บ";
 "Close split" = "ปิดหน้าต่างแบ่ง";
 "Split right" = "แบ่งไปทางขวา";
@@ -241,3 +241,8 @@
 "Nothing to download" = "ไม่มีรายการให้ดาวน์โหลด";
 "Folder" = "โฟลเดอร์";
 "Untitled Folder" = "โฟลเดอร์ไม่มีชื่อ";
+"Quit Ornithopter?" = "ออกจาก Ornithopter หรือไม่";
+"Quit" = "ออก";
+"%d terminal sessions ended unexpectedly." = "เซสชันเทอร์มินัล %d รายการสิ้นสุดลงโดยไม่คาดคิด";
+"Another file operation is in progress." = "มีการดำเนินการกับไฟล์อื่นอยู่";
+"Remote command timed out" = "คำสั่งระยะไกลหมดเวลา";

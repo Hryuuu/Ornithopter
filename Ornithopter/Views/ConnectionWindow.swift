@@ -12,6 +12,8 @@ enum SSHSessionWindowManager {
     private static var windowsByID: [UUID: NSWindow] = [:]
     private static var windowDelegates: [UUID: TerminalWindowDelegate] = [:]
     private static var registrations: [UUID: TerminalWindowRegistration] = [:]
+    private static var pendingReconnects: [UUID: [(sessionID: TerminalSession.ID, status: Int32)]] = [:]
+    private static var presentingReconnect: Set<UUID> = []
     private static let initialWindowSize = NSSize(width: 1120, height: 720)
     private static let minimumWindowSize = NSSize(width: 920, height: 560)
 
@@ -50,6 +52,8 @@ enum SSHSessionWindowManager {
             )
         )
         let window = NSWindow(contentViewController: controller)
+        // `windows` owns the window; AppKit must not release it again on close.
+        window.isReleasedWhenClosed = false
         window.title = profile.displayName
         window.titleVisibility = .visible
         window.setContentSize(initialWindowSize)
@@ -83,6 +87,8 @@ enum SSHSessionWindowManager {
         let existingWindow = windowsByID[id]
         registrations[id]?.closeAllSessions()
         registrations[id] = nil
+        pendingReconnects[id] = nil
+        presentingReconnect.remove(id)
         windowsByID[id] = nil
         windowDelegates[id] = nil
         if let window = window ?? existingWindow {
@@ -99,7 +105,8 @@ enum SSHSessionWindowManager {
         showDropError: @escaping (String) -> Void,
         updateSessionRunning: @escaping (TerminalSession.ID, Bool) -> Bool,
         scheduleNormalExitClose: @escaping (TerminalSession.ID) -> Bool,
-        handleUnexpectedExit: @escaping (TerminalSession.ID, Int32) -> Bool,
+        containsSession: @escaping (TerminalSession.ID) -> Bool,
+        reconnectSessions: @escaping ([TerminalSession.ID]) -> Void,
         updateSessionTitle: @escaping (TerminalSession.ID, String) -> Bool,
         hasRunningSessions: @escaping () -> Bool,
         closeAllSessions: @escaping () -> Void
@@ -112,7 +119,8 @@ enum SSHSessionWindowManager {
             showDropError: showDropError,
             updateSessionRunning: updateSessionRunning,
             scheduleNormalExitClose: scheduleNormalExitClose,
-            handleUnexpectedExit: handleUnexpectedExit,
+            containsSession: containsSession,
+            reconnectSessions: reconnectSessions,
             updateSessionTitle: updateSessionTitle,
             hasRunningSessions: hasRunningSessions,
             closeAllSessions: closeAllSessions
@@ -184,9 +192,75 @@ enum SSHSessionWindowManager {
     }
 
     fileprivate static func handleUnexpectedExit(_ sessionID: TerminalSession.ID, status: Int32) {
-        for registration in registrations.values where registration.handleUnexpectedExit(sessionID, status) {
+        guard let windowID = registrations.first(where: { $0.value.containsSession(sessionID) })?.key else {
             return
         }
+
+        pendingReconnects[windowID, default: []].append((sessionID, status))
+        presentReconnectIfNeeded(windowID: windowID)
+    }
+
+    /// One sheet per window at a time. Sessions that drop together (network
+    /// loss) share one prompt instead of stacking app-modal alerts.
+    private static func presentReconnectIfNeeded(windowID: UUID) {
+        guard !presentingReconnect.contains(windowID),
+              let pending = pendingReconnects.removeValue(forKey: windowID),
+              !pending.isEmpty else {
+            return
+        }
+
+        presentingReconnect.insert(windowID)
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = NSLocalizedString("SSH connection closed", comment: "SSH reconnect alert title")
+        alert.informativeText = pending.count == 1
+            ? String(
+                format: NSLocalizedString("The session ended unexpectedly with status %d.", comment: "SSH reconnect alert message"),
+                pending[0].status
+            )
+            : String(
+                format: NSLocalizedString("%d terminal sessions ended unexpectedly.", comment: "SSH reconnect alert message for several sessions"),
+                pending.count
+            )
+        alert.addButton(withTitle: NSLocalizedString("Reconnect", comment: "Reconnect button"))
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "Cancel button"))
+
+        let finish: (NSApplication.ModalResponse) -> Void = { response in
+            guard presentingReconnect.remove(windowID) != nil else { return }
+            if response == .alertFirstButtonReturn {
+                registrations[windowID]?.reconnectSessions(pending.map(\.sessionID))
+            }
+            presentReconnectIfNeeded(windowID: windowID)
+        }
+
+        if let window = windowsByID[windowID], window.isVisible {
+            alert.beginSheetModal(for: window, completionHandler: finish)
+        } else {
+            finish(alert.runModal())
+        }
+    }
+
+    static var hasRunningSessions: Bool {
+        registrations.values.contains { $0.hasRunningSessions() }
+    }
+
+    /// Called from applicationShouldTerminate.
+    static func confirmQuitIfNeeded() -> Bool {
+        guard hasRunningSessions else {
+            return true
+        }
+
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = NSLocalizedString("Quit Ornithopter?", comment: "Quit confirmation title")
+        alert.informativeText = NSLocalizedString("Open terminal tabs will be disconnected.", comment: "Quit confirmation message")
+        alert.addButton(withTitle: NSLocalizedString("Quit", comment: "Quit confirmation button"))
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "Cancel button"))
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    static func closeAllSessionsForTermination() {
+        registrations.values.forEach { $0.closeAllSessions() }
     }
 
     fileprivate static func updateTerminalSessionTitle(_ sessionID: TerminalSession.ID, title: String) {
@@ -200,7 +274,7 @@ enum SSHSessionWindowManager {
         alert.alertStyle = .warning
         alert.messageText = NSLocalizedString("Close this SSH window?", comment: "SSH window close confirmation title")
         alert.informativeText = NSLocalizedString(
-            "Open terminal tabs will receive an exit command and disconnect.",
+            "Open terminal tabs will be disconnected.",
             comment: "SSH window close confirmation message"
         )
         alert.addButton(withTitle: NSLocalizedString("Close Window", comment: "Close SSH window confirmation button"))
@@ -218,7 +292,8 @@ private struct TerminalWindowRegistration {
     let showDropError: (String) -> Void
     let updateSessionRunning: (TerminalSession.ID, Bool) -> Bool
     let scheduleNormalExitClose: (TerminalSession.ID) -> Bool
-    let handleUnexpectedExit: (TerminalSession.ID, Int32) -> Bool
+    let containsSession: (TerminalSession.ID) -> Bool
+    let reconnectSessions: ([TerminalSession.ID]) -> Void
     let updateSessionTitle: (TerminalSession.ID, String) -> Bool
     let hasRunningSessions: () -> Bool
     let closeAllSessions: () -> Void
@@ -250,10 +325,10 @@ struct ConnectionWindowView: View {
     @AppStorage("defaultTextEditor") private var defaultTextEditor = AppPreferenceDefaults.textEditor
     @AppStorage("customTextEditor") private var customTextEditor = AppPreferenceDefaults.customTextEditor
     @AppStorage("autoCloseTerminalTabOnNormalExit") private var autoCloseTerminalTabOnNormalExit = AppPreferenceDefaults.autoCloseTerminalTabOnNormalExit
-    @StateObject private var profileStore = ProfileStore()
+    @ObservedObject private var profileStore = ProfileStore.shared
     @State private var isExplorerVisible = true
-    @AppStorage("fileExplorerWidth") private var explorerWidth = 240.0
-    @State private var resizingExplorerWidth: CGFloat?
+    @State private var explorerWidth: CGFloat
+    private static let explorerWidthKey = "fileExplorerWidth"
     @State private var terminalLayout: TerminalLayout
     @State private var activePaneID: TerminalPane.ID?
     @State private var dropErrorMessage: String?
@@ -262,12 +337,14 @@ struct ConnectionWindowView: View {
         self.windowID = windowID
         self.profile = profile
         self.sessionPassword = sessionPassword
+        let savedWidth = UserDefaults.standard.object(forKey: Self.explorerWidthKey) as? NSNumber
+        _explorerWidth = State(initialValue: savedWidth.map { CGFloat($0.doubleValue) } ?? 240)
         _terminalLayout = State(initialValue: TerminalLayout(initialSession: initialSession))
     }
 
     var body: some View {
         GeometryReader { geometry in
-            let width = ExplorerWidth.clamped(resizingExplorerWidth ?? explorerWidth, availableWidth: geometry.size.width)
+            let width = ExplorerWidth.clamped(explorerWidth, availableWidth: geometry.size.width)
             HStack(spacing: 0) {
                 if !profile.disableExplorer {
                     RemoteFolderBrowser(
@@ -286,10 +363,11 @@ struct ConnectionWindowView: View {
 
                     if isExplorerVisible {
                         ExplorerResizeDivider(width: width) { proposed in
-                            resizingExplorerWidth = ExplorerWidth.clamped(proposed, availableWidth: geometry.size.width)
+                            explorerWidth = ExplorerWidth.clamped(proposed, availableWidth: geometry.size.width)
                         } onEnd: { proposed in
                             explorerWidth = ExplorerWidth.clamped(proposed, availableWidth: geometry.size.width)
-                            resizingExplorerWidth = nil
+                            // New windows inherit this width. Open windows keep their own state.
+                            UserDefaults.standard.set(Double(explorerWidth), forKey: Self.explorerWidthKey)
                         }
                         .frame(width: ExplorerWidth.divider)
                     } else {
@@ -313,7 +391,6 @@ struct ConnectionWindowView: View {
                     layout: terminalLayout,
                     activePaneID: activePaneID,
                     dropErrorMessage: dropErrorMessage,
-                    confirmReconnect: confirmReconnect,
                     actions: TerminalLayoutActions(
                         activatePane: { activePaneID = $0 },
                         addSession: addSession,
@@ -347,7 +424,8 @@ struct ConnectionWindowView: View {
                 showDropError: showDropError,
                 updateSessionRunning: updateSessionRunning,
                 scheduleNormalExitClose: scheduleNormalExitClose,
-                handleUnexpectedExit: handleUnexpectedExit,
+                containsSession: containsSession,
+                reconnectSessions: reconnectSessions,
                 updateSessionTitle: updateSessionTitle,
                 hasRunningSessions: hasRunningSessions,
                 closeAllSessions: closeAllSessions
@@ -359,26 +437,12 @@ struct ConnectionWindowView: View {
         }
     }
 
-    private func confirmReconnect(status: Int32) -> Bool {
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = NSLocalizedString("SSH connection closed", comment: "SSH reconnect alert title")
-        alert.informativeText = String(
-            format: NSLocalizedString("The session ended unexpectedly with status %d.", comment: "SSH reconnect alert message"),
-            status
-        )
-        alert.addButton(withTitle: NSLocalizedString("Reconnect", comment: "Reconnect button"))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "Cancel button"))
-
-        return alert.runModal() == .alertFirstButtonReturn
-    }
-
     private func confirmCloseSession(title: String) -> Bool {
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = NSLocalizedString("Close this terminal tab?", comment: "Terminal tab close confirmation title")
         alert.informativeText = String(
-            format: NSLocalizedString("The terminal tab \"%@\" is still running. It will receive an exit command and disconnect.", comment: "Terminal tab close confirmation message"),
+            format: NSLocalizedString("The terminal tab \"%@\" is still running. It will be disconnected.", comment: "Terminal tab close confirmation message"),
             title
         )
         alert.addButton(withTitle: NSLocalizedString("Close Tab", comment: "Close terminal tab confirmation button"))
@@ -544,17 +608,19 @@ struct ConnectionWindowView: View {
         activePaneID = paneID
     }
 
-    @discardableResult
-    private func handleUnexpectedExit(_ sessionID: TerminalSession.ID, status: Int32) -> Bool {
-        guard let paneID = terminalLayout.paneID(containing: sessionID) else {
-            return false
-        }
+    private func containsSession(_ sessionID: TerminalSession.ID) -> Bool {
+        terminalLayout.paneID(containing: sessionID) != nil
+    }
 
-        if confirmReconnect(status: status) {
+    private func reconnectSessions(_ sessionIDs: [TerminalSession.ID]) {
+        for sessionID in sessionIDs {
+            guard let paneID = terminalLayout.paneID(containing: sessionID) else {
+                continue
+            }
+
             terminalLayout.reconnectSession(sessionID, in: paneID)
             activePaneID = paneID
         }
-        return true
     }
 
     private func updateSessionTitle(_ sessionID: TerminalSession.ID, in paneID: TerminalPane.ID, title: String) {
@@ -1127,7 +1193,6 @@ private struct TerminalLayoutView: View {
     let layout: TerminalLayout
     let activePaneID: TerminalPane.ID?
     let dropErrorMessage: String?
-    let confirmReconnect: (Int32) -> Bool
     let actions: TerminalLayoutActions
 
     var body: some View {
@@ -1196,7 +1261,6 @@ private struct TerminalLayoutView: View {
             sessionPassword: sessionPassword,
             pane: pane,
             isActivePane: activePaneID == pane.id,
-            confirmReconnect: confirmReconnect,
             actions: actions
         )
         .frame(minWidth: 260, maxWidth: .infinity, minHeight: 180, maxHeight: .infinity)
@@ -1209,7 +1273,6 @@ private struct TerminalPaneView: View {
     let sessionPassword: String?
     let pane: TerminalPane
     let isActivePane: Bool
-    let confirmReconnect: (Int32) -> Bool
     let actions: TerminalLayoutActions
 
     var body: some View {

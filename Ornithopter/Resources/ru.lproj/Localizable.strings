@@ -68,10 +68,10 @@
 "Reconnect" = "Переподключиться";
 "Cancel" = "Отмена";
 "Close this SSH window?" = "Закрыть это окно SSH?";
-"Open terminal tabs will receive an exit command and disconnect." = "Открытые вкладки терминала получат команду exit и будут отключены.";
+"Open terminal tabs will be disconnected." = "Открытые вкладки терминала будут отключены.";
 "Close Window" = "Закрыть окно";
 "Close this terminal tab?" = "Закрыть эту вкладку терминала?";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "Вкладка терминала \"%@\" все еще выполняется. Она получит команду exit и будет отключена.";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "Вкладка терминала \"%@\" всё ещё работает. Она будет отключена.";
 "Close Tab" = "Закрыть вкладку";
 "Close split" = "Закрыть разделение";
 "Split right" = "Разделить вправо";
@@ -241,3 +241,8 @@
 "Nothing to download" = "Нет объектов для загрузки";
 "Folder" = "Папка";
 "Untitled Folder" = "Папка без названия";
+"Quit Ornithopter?" = "Завершить Ornithopter?";
+"Quit" = "Завершить";
+"%d terminal sessions ended unexpectedly." = "Неожиданно завершено сеансов терминала: %d.";
+"Another file operation is in progress." = "Уже выполняется другая операция с файлами.";
+"Remote command timed out" = "Истекло время ожидания удалённой команды";

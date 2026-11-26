@@ -108,8 +108,12 @@ struct ServerProfile: Identifiable, Codable, Equatable {
         name.isEmpty ? host : name
     }
 
+    /// Pasted values often carry stray whitespace, which ssh would treat as
+    /// part of the host or user name.
     nonisolated var destination: String {
-        username.isEmpty ? host : "\(username)@\(host)"
+        let host = host.trimmingCharacters(in: .whitespacesAndNewlines)
+        let username = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        return username.isEmpty ? host : "\(username)@\(host)"
     }
 
     nonisolated var searchText: String {

@@ -15,7 +15,6 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/migueldeicaza/SwiftTerm",
       "state" : {
-        "branch" : "main",
         "revision" : "6e5dcf293186032c4938e0966ccb6f110e281ce2"
       }
     }

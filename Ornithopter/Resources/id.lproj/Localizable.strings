@@ -68,10 +68,10 @@
 "Reconnect" = "Hubungkan ulang";
 "Cancel" = "Batal";
 "Close this SSH window?" = "Tutup jendela SSH ini?";
-"Open terminal tabs will receive an exit command and disconnect." = "Tab terminal yang terbuka akan menerima perintah exit dan terputus.";
+"Open terminal tabs will be disconnected." = "Tab terminal yang terbuka akan diputus.";
 "Close Window" = "Tutup jendela";
 "Close this terminal tab?" = "Tutup tab terminal ini?";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "Tab terminal \"%@\" masih berjalan. Tab akan menerima perintah exit dan terputus.";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "Tab terminal \"%@\" masih berjalan. Tab ini akan diputus.";
 "Close Tab" = "Tutup tab";
 "Close split" = "Tutup split";
 "Split right" = "Split ke kanan";
@@ -241,3 +241,8 @@
 "Nothing to download" = "Tidak ada yang dapat diunduh";
 "Folder" = "Folder";
 "Untitled Folder" = "Folder Tanpa Judul";
+"Quit Ornithopter?" = "Keluar dari Ornithopter?";
+"Quit" = "Keluar";
+"%d terminal sessions ended unexpectedly." = "%d sesi terminal berakhir secara tak terduga.";
+"Another file operation is in progress." = "Operasi file lain sedang berlangsung.";
+"Remote command timed out" = "Perintah jarak jauh kehabisan waktu";

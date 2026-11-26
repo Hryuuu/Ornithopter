@@ -68,10 +68,10 @@
 "Reconnect" = "Opnieuw verbinden";
 "Cancel" = "Annuleren";
 "Close this SSH window?" = "Dit SSH-venster sluiten?";
-"Open terminal tabs will receive an exit command and disconnect." = "Open terminaltabs ontvangen een exit-commando en worden losgekoppeld.";
+"Open terminal tabs will be disconnected." = "Geopende terminaltabbladen worden losgekoppeld.";
 "Close Window" = "Venster sluiten";
 "Close this terminal tab?" = "Deze terminaltab sluiten?";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "De terminaltab \"%@\" draait nog. Deze ontvangt een exit-commando en wordt losgekoppeld.";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "Het terminaltabblad \"%@\" is nog actief. Het wordt losgekoppeld.";
 "Close Tab" = "Tab sluiten";
 "Close split" = "Splitsing sluiten";
 "Split right" = "Naar rechts splitsen";
@@ -241,3 +241,8 @@
 "Nothing to download" = "Niets om te downloaden";
 "Folder" = "Map";
 "Untitled Folder" = "Naamloze map";
+"Quit Ornithopter?" = "Ornithopter stoppen?";
+"Quit" = "Stop";
+"%d terminal sessions ended unexpectedly." = "%d terminalsessies zijn onverwacht beëindigd.";
+"Another file operation is in progress." = "Er is al een andere bestandsbewerking bezig.";
+"Remote command timed out" = "Time-out van externe opdracht";

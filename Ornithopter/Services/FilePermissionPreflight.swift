@@ -75,7 +75,10 @@ nonisolated enum FilePermissionPreflight {
     }
 
     static func parseRemoteOutput(_ output: String, status: Int32) -> Outcome {
-        let fields = output.split(separator: "\0", omittingEmptySubsequences: false).map(String.init)
+        // Login scripts (.bashrc, motd helpers) may print before the checker
+        // runs; start at the marker instead of requiring it first.
+        guard let start = output.range(of: "ORNITHOPTER_PERMISSIONS_V1\0")?.lowerBound else { return .unavailable }
+        let fields = output[start...].split(separator: "\0", omittingEmptySubsequences: false).map(String.init)
         guard fields.first == "ORNITHOPTER_PERMISSIONS_V1" else { return .unavailable }
         let complete = fields.count >= 3 && fields.suffix(2) == ["END", ""] && status == 0
         let end = complete ? fields.count - 2 : fields.count - 1

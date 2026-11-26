@@ -68,10 +68,10 @@
 "Reconnect" = "再接続";
 "Cancel" = "キャンセル";
 "Close this SSH window?" = "このSSHウィンドウを閉じますか？";
-"Open terminal tabs will receive an exit command and disconnect." = "開いているターミナルタブに exit コマンドを送信して切断します。";
+"Open terminal tabs will be disconnected." = "開いているターミナルタブは切断されます。";
 "Close Window" = "ウィンドウを閉じる";
 "Close this terminal tab?" = "このターミナルタブを閉じますか？";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "ターミナルタブ「%@」はまだ実行中です。exit コマンドを送信して切断します。";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "ターミナルタブ「%@」はまだ実行中です。切断されます。";
 "Close Tab" = "タブを閉じる";
 "Close split" = "分割を閉じる";
 "Split right" = "右に分割";
@@ -241,3 +241,8 @@
 "Nothing to download" = "ダウンロードする項目がありません";
 "Folder" = "フォルダ";
 "Untitled Folder" = "名称未設定フォルダ";
+"Quit Ornithopter?" = "Ornithopter を終了しますか?";
+"Quit" = "終了";
+"%d terminal sessions ended unexpectedly." = "%d 個のターミナルセッションが予期せず終了しました。";
+"Another file operation is in progress." = "別のファイル操作が進行中です。";
+"Remote command timed out" = "リモートコマンドがタイムアウトしました";

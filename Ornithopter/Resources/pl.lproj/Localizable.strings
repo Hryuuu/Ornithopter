@@ -68,10 +68,10 @@
 "Reconnect" = "Połącz ponownie";
 "Cancel" = "Anuluj";
 "Close this SSH window?" = "Zamknąć to okno SSH?";
-"Open terminal tabs will receive an exit command and disconnect." = "Otwarte karty terminala otrzymają polecenie exit i zostaną rozłączone.";
+"Open terminal tabs will be disconnected." = "Otwarte karty terminala zostaną rozłączone.";
 "Close Window" = "Zamknij okno";
 "Close this terminal tab?" = "Zamknąć tę kartę terminala?";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "Karta terminala \"%@\" nadal działa. Otrzyma polecenie exit i zostanie rozłączona.";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "Karta terminala \"%@\" nadal działa. Zostanie rozłączona.";
 "Close Tab" = "Zamknij kartę";
 "Close split" = "Zamknij podział";
 "Split right" = "Podziel w prawo";
@@ -241,3 +241,8 @@
 "Nothing to download" = "Brak elementów do pobrania";
 "Folder" = "Folder";
 "Untitled Folder" = "Folder bez nazwy";
+"Quit Ornithopter?" = "Zakończyć Ornithopter?";
+"Quit" = "Zakończ";
+"%d terminal sessions ended unexpectedly." = "Nieoczekiwanie zakończono sesje terminala: %d.";
+"Another file operation is in progress." = "Trwa inna operacja na plikach.";
+"Remote command timed out" = "Przekroczono limit czasu polecenia zdalnego";

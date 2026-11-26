@@ -68,10 +68,10 @@
 "Reconnect" = "重新连接";
 "Cancel" = "取消";
 "Close this SSH window?" = "关闭此 SSH 窗口？";
-"Open terminal tabs will receive an exit command and disconnect." = "打开的终端标签页将收到 exit 命令并断开连接。";
+"Open terminal tabs will be disconnected." = "打开的终端标签页将断开连接。";
 "Close Window" = "关闭窗口";
 "Close this terminal tab?" = "关闭此终端标签页？";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "终端标签页“%@”仍在运行。它将收到 exit 命令并断开连接。";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "终端标签页“%@”仍在运行。它将断开连接。";
 "Close Tab" = "关闭标签页";
 "Close split" = "关闭分屏";
 "Split right" = "向右分屏";
@@ -241,3 +241,8 @@
 "Nothing to download" = "没有可下载的项目";
 "Folder" = "文件夹";
 "Untitled Folder" = "未命名文件夹";
+"Quit Ornithopter?" = "退出 Ornithopter?";
+"Quit" = "退出";
+"%d terminal sessions ended unexpectedly." = "%d 个终端会话意外结束。";
+"Another file operation is in progress." = "另一个文件操作正在进行中。";
+"Remote command timed out" = "远程命令超时";

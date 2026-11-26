@@ -7,7 +7,7 @@ import AppKit
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var store = ProfileStore()
+    @ObservedObject private var store = ProfileStore.shared
     @State private var selection: ServerProfile.ID?
     @State private var searchText = ""
     @State private var scrollTarget: ServerProfile.ID?
@@ -283,6 +283,14 @@ private struct ServerDetailView: View {
         )
     }
 
+    /// The Stepper bounds only its buttons; typed values are clamped too.
+    private var clampedPort: Binding<Int> {
+        Binding(
+            get: { profile.port },
+            set: { profile.port = min(max($0, 1), 65535) }
+        )
+    }
+
     private var passwordIdentity: PasswordIdentity {
         PasswordIdentity(
             profileID: profile.id,
@@ -310,7 +318,7 @@ private struct ServerDetailView: View {
                         HStack {
                             TextField("Username", text: $profile.username)
                             Stepper(value: $profile.port, in: 1...65535) {
-                                TextField("Port", value: $profile.port, format: .number)
+                                TextField("Port", value: clampedPort, format: .number.grouping(.never))
                                     .frame(width: 96)
                             }
                         }

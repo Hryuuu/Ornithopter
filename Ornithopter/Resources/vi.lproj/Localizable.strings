@@ -68,10 +68,10 @@
 "Reconnect" = "Kết nối lại";
 "Cancel" = "Hủy";
 "Close this SSH window?" = "Đóng cửa sổ SSH này?";
-"Open terminal tabs will receive an exit command and disconnect." = "Các tab terminal đang mở sẽ nhận lệnh exit và ngắt kết nối.";
+"Open terminal tabs will be disconnected." = "Các tab terminal đang mở sẽ bị ngắt kết nối.";
 "Close Window" = "Đóng cửa sổ";
 "Close this terminal tab?" = "Đóng tab terminal này?";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "Tab terminal \"%@\" vẫn đang chạy. Tab này sẽ nhận lệnh exit và ngắt kết nối.";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "Tab terminal \"%@\" vẫn đang chạy. Tab này sẽ bị ngắt kết nối.";
 "Close Tab" = "Đóng tab";
 "Close split" = "Đóng chia khung";
 "Split right" = "Chia sang phải";
@@ -241,3 +241,8 @@
 "Nothing to download" = "Không có gì để tải xuống";
 "Folder" = "Thư mục";
 "Untitled Folder" = "Thư mục chưa đặt tên";
+"Quit Ornithopter?" = "Thoát Ornithopter?";
+"Quit" = "Thoát";
+"%d terminal sessions ended unexpectedly." = "%d phiên terminal đã kết thúc bất ngờ.";
+"Another file operation is in progress." = "Một thao tác tệp khác đang diễn ra.";
+"Remote command timed out" = "Lệnh từ xa đã hết thời gian chờ";

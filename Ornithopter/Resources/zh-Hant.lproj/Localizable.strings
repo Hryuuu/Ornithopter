@@ -68,10 +68,10 @@
 "Reconnect" = "重新連線";
 "Cancel" = "取消";
 "Close this SSH window?" = "關閉此 SSH 視窗？";
-"Open terminal tabs will receive an exit command and disconnect." = "開啟的終端機分頁會收到 exit 指令並中斷連線。";
+"Open terminal tabs will be disconnected." = "開啟的終端機標籤頁將中斷連線。";
 "Close Window" = "關閉視窗";
 "Close this terminal tab?" = "關閉此終端機分頁？";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "終端機分頁「%@」仍在執行。它會收到 exit 指令並中斷連線。";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "終端機標籤頁「%@」仍在執行。它將中斷連線。";
 "Close Tab" = "關閉分頁";
 "Close split" = "關閉分割";
 "Split right" = "向右分割";
@@ -241,3 +241,8 @@
 "Nothing to download" = "沒有可下載的項目";
 "Folder" = "檔案夾";
 "Untitled Folder" = "未命名檔案夾";
+"Quit Ornithopter?" = "結束 Ornithopter?";
+"Quit" = "結束";
+"%d terminal sessions ended unexpectedly." = "%d 個終端機工作階段意外結束。";
+"Another file operation is in progress." = "另一個檔案操作正在進行中。";
+"Remote command timed out" = "遠端指令逾時";

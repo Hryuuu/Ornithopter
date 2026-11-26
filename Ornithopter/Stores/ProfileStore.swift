@@ -8,25 +8,55 @@ import Foundation
 
 @MainActor
 final class ProfileStore: ObservableObject {
+    /// Every window must share one store: each save writes the whole array, so
+    /// separate instances would overwrite each other's edits.
+    static let shared = ProfileStore()
+
     @Published var profiles: [ServerProfile] {
         didSet {
             save()
         }
     }
 
-    private let storageKey = "ornithopter.serverProfiles"
+    private let storageKey: String
+    private let defaults: UserDefaults
 
-    init() {
-        if let data = UserDefaults.standard.data(forKey: storageKey),
-           let profiles = try? JSONDecoder().decode([ServerProfile].self, from: data) {
-            self.profiles = profiles
-        } else {
-            self.profiles = []
+    init(defaults: UserDefaults = .standard, storageKey: String = "ornithopter.serverProfiles") {
+        self.defaults = defaults
+        self.storageKey = storageKey
+        guard let data = defaults.data(forKey: storageKey) else {
+            profiles = []
+            return
+        }
+
+        let decoded = Self.decodeProfiles(from: data)
+        if decoded.hadUnreadableEntries {
+            // Keep the original bytes before the next save replaces them.
+            let backupKey = "\(storageKey).unreadable-\(Int(Date().timeIntervalSince1970))"
+            defaults.set(data, forKey: backupKey)
+        }
+        profiles = decoded.profiles
+    }
+
+    private struct LossyProfile: Decodable {
+        let value: ServerProfile?
+
+        init(from decoder: Decoder) throws {
+            value = try? ServerProfile(from: decoder)
         }
     }
 
+    static func decodeProfiles(from data: Data) -> (profiles: [ServerProfile], hadUnreadableEntries: Bool) {
+        guard let entries = try? JSONDecoder().decode([LossyProfile].self, from: data) else {
+            return ([], true)
+        }
+
+        let profiles = entries.compactMap(\.value)
+        return (profiles, profiles.count != entries.count)
+    }
+
     func addProfile() -> ServerProfile {
-        let defaultIdentityFile = UserDefaults.standard
+        let defaultIdentityFile = defaults
             .string(forKey: "defaultIdentityFile")?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? AppPreferenceDefaults.defaultIdentityFile
 
@@ -67,7 +97,7 @@ final class ProfileStore: ObservableObject {
         guard let data = try? JSONEncoder().encode(profiles) else {
             return
         }
-        UserDefaults.standard.set(data, forKey: storageKey)
+        defaults.set(data, forKey: storageKey)
     }
 
     private func nextNewServerName() -> String {

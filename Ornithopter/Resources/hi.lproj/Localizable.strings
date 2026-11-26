@@ -68,10 +68,10 @@
 "Reconnect" = "फिर से कनेक्ट करें";
 "Cancel" = "रद्द करें";
 "Close this SSH window?" = "यह SSH विंडो बंद करें?";
-"Open terminal tabs will receive an exit command and disconnect." = "खुले टर्मिनल टैब को exit कमांड मिलेगा और वे डिस्कनेक्ट हो जाएँगे।";
+"Open terminal tabs will be disconnected." = "खुले टर्मिनल टैब डिस्कनेक्ट हो जाएंगे।";
 "Close Window" = "विंडो बंद करें";
 "Close this terminal tab?" = "यह टर्मिनल टैब बंद करें?";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "टर्मिनल टैब \"%@\" अभी भी चल रहा है। उसे exit कमांड मिलेगा और वह डिस्कनेक्ट हो जाएगा।";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "टर्मिनल टैब \"%@\" अभी भी चल रहा है। इसे डिस्कनेक्ट कर दिया जाएगा।";
 "Close Tab" = "टैब बंद करें";
 "Close split" = "स्प्लिट बंद करें";
 "Split right" = "दाएँ विभाजित करें";
@@ -241,3 +241,8 @@
 "Nothing to download" = "डाउनलोड करने के लिए कुछ नहीं है";
 "Folder" = "फ़ोल्डर";
 "Untitled Folder" = "बिना शीर्षक वाला फ़ोल्डर";
+"Quit Ornithopter?" = "Ornithopter बंद करें?";
+"Quit" = "बंद करें";
+"%d terminal sessions ended unexpectedly." = "%d टर्मिनल सत्र अप्रत्याशित रूप से समाप्त हो गए।";
+"Another file operation is in progress." = "एक अन्य फ़ाइल कार्य प्रगति पर है।";
+"Remote command timed out" = "रिमोट कमांड का समय समाप्त हो गया";

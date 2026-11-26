@@ -71,32 +71,11 @@ final class TerminalSessionRuntime {
 #endif
     }
 
+    /// Closing a tab or window disconnects like closing a Terminal window:
+    /// the pty closes and ssh gets SIGTERM, so the remote shell receives SIGHUP.
+    /// Nothing is typed into whatever program is in the foreground.
     func closeGracefully() {
-#if canImport(SwiftTerm)
-        guard !isClosed else {
-            return
-        }
-        isClosed = true
-        isClosing = true
-        generation = UUID()
-        coordinator?.stopMonitoring()
-        stopTerminationPoller()
-        stopAskPassSession()
-        (terminalView as? OrnithopterTerminalView)?.onFocus = nil
-        terminalView?.send(Array("exit\n".utf8))
-
-        let viewToTerminate = terminalView
-        let viewToRemove = terminalView
-        // Normal window/app closes give the remote shell time to process exit.
-        // Crashes, force quits, and power loss can still leave cleanup to the OS.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            viewToTerminate?.terminate()
-            viewToRemove?.removeFromSuperview()
-        }
-
-        terminalView = nil
-        coordinator = nil
-#endif
+        terminate()
     }
 
     func reset() {

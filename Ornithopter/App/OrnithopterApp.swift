@@ -9,6 +9,8 @@ import SwiftUI
 
 @main
 struct OrnithopterApp: App {
+    @NSApplicationDelegateAdaptor(OrnithopterAppDelegate.self) private var appDelegate
+
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -50,6 +52,16 @@ struct OrnithopterApp: App {
         Settings {
             OrnithopterSettingsView()
         }
+    }
+}
+
+final class OrnithopterAppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        SSHSessionWindowManager.confirmQuitIfNeeded() ? .terminateNow : .terminateCancel
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        SSHSessionWindowManager.closeAllSessionsForTermination()
     }
 }
 

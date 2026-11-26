@@ -68,10 +68,10 @@
 "Reconnect" = "إعادة الاتصال";
 "Cancel" = "إلغاء";
 "Close this SSH window?" = "إغلاق نافذة SSH هذه؟";
-"Open terminal tabs will receive an exit command and disconnect." = "ستتلقى تبويبات الطرفية المفتوحة أمر exit وسيتم قطع الاتصال.";
+"Open terminal tabs will be disconnected." = "سيتم قطع اتصال علامات تبويب الطرفية المفتوحة.";
 "Close Window" = "إغلاق النافذة";
 "Close this terminal tab?" = "إغلاق تبويب الطرفية هذا؟";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "تبويب الطرفية \"%@\" لا يزال يعمل. سيتلقى أمر exit وسيتم قطع الاتصال.";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "علامة تبويب الطرفية \"%@\" لا تزال قيد التشغيل. سيتم قطع اتصالها.";
 "Close Tab" = "إغلاق التبويب";
 "Close split" = "إغلاق التقسيم";
 "Split right" = "تقسيم إلى اليمين";
@@ -241,3 +241,8 @@
 "Nothing to download" = "لا توجد عناصر للتنزيل";
 "Folder" = "مجلد";
 "Untitled Folder" = "مجلد بلا عنوان";
+"Quit Ornithopter?" = "هل تريد إنهاء Ornithopter؟";
+"Quit" = "إنهاء";
+"%d terminal sessions ended unexpectedly." = "انتهت %d من جلسات الطرفية بشكل غير متوقع.";
+"Another file operation is in progress." = "هناك عملية ملفات أخرى قيد التنفيذ.";
+"Remote command timed out" = "انتهت مهلة الأمر البعيد";

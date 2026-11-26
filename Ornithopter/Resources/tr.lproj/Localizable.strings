@@ -68,10 +68,10 @@
 "Reconnect" = "Yeniden bağlan";
 "Cancel" = "İptal";
 "Close this SSH window?" = "Bu SSH penceresi kapatılsın mı?";
-"Open terminal tabs will receive an exit command and disconnect." = "Açık terminal sekmelerine exit komutu gönderilecek ve bağlantıları kesilecek.";
+"Open terminal tabs will be disconnected." = "Açık terminal sekmelerinin bağlantısı kesilecek.";
 "Close Window" = "Pencereyi kapat";
 "Close this terminal tab?" = "Bu terminal sekmesi kapatılsın mı?";
-"The terminal tab \"%@\" is still running. It will receive an exit command and disconnect." = "\"%@\" terminal sekmesi hala çalışıyor. Sekmeye exit komutu gönderilecek ve bağlantısı kesilecek.";
+"The terminal tab \"%@\" is still running. It will be disconnected." = "\"%@\" terminal sekmesi hâlâ çalışıyor. Bağlantısı kesilecek.";
 "Close Tab" = "Sekmeyi kapat";
 "Close split" = "Bölmeyi kapat";
 "Split right" = "Sağa böl";
@@ -241,3 +241,8 @@
 "Nothing to download" = "İndirilecek öğe yok";
 "Folder" = "Klasör";
 "Untitled Folder" = "Adsız Klasör";
+"Quit Ornithopter?" = "Ornithopter’dan çıkılsın mı?";
+"Quit" = "Çık";
+"%d terminal sessions ended unexpectedly." = "%d terminal oturumu beklenmedik şekilde sona erdi.";
+"Another file operation is in progress." = "Başka bir dosya işlemi sürüyor.";
+"Remote command timed out" = "Uzak komut zaman aşımına uğradı";

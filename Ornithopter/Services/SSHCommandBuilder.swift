@@ -7,6 +7,10 @@ import Darwin
 import Foundation
 
 enum SSHCommandBuilder {
+    /// File operations may run without an overall timeout; keepalives end the
+    /// process when the connection dies (about 60 seconds without a reply).
+    private nonisolated static let fileOperationKeepAlive = ["-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4"]
+
     nonisolated static func sshArguments(for profile: ServerProfile, startupCommand: String? = nil) -> [String] {
         var arguments: [String] = [
             "-o",
@@ -63,14 +67,14 @@ enum SSHCommandBuilder {
     nonisolated static func sftpArguments(for profile: ServerProfile, allowPassword: Bool = false) -> [String] {
         // Batch commands must stop on failure with either authentication method.
         // Askpass supplies passwords without an interactive SFTP command loop.
-        var arguments: [String] = ["-o", "BatchMode=no", "-b", "-", "-o", "ConnectTimeout=5"]
+        var arguments: [String] = ["-o", "BatchMode=no", "-b", "-", "-o", "ConnectTimeout=5"] + fileOperationKeepAlive
         appendSFTPOptions(for: profile, to: &arguments)
         arguments.append(profile.destination)
         return arguments
     }
 
     nonisolated static func remoteCommandArguments(for profile: ServerProfile, command: String, allowPassword: Bool = false) -> [String] {
-        var arguments: [String] = ["-o", "ConnectTimeout=5", "-o", "BatchMode=no"]
+        var arguments: [String] = ["-o", "ConnectTimeout=5", "-o", "BatchMode=no"] + fileOperationKeepAlive
         appendSSHOptions(for: profile, to: &arguments)
         arguments.append(profile.destination)
         arguments.append(command)
@@ -78,7 +82,7 @@ enum SSHCommandBuilder {
     }
 
     nonisolated static func rsyncRemoteShell(for profile: ServerProfile, allowPassword: Bool = false) -> String {
-        var parts = ["ssh", "-o", "ConnectTimeout=5", "-o", "BatchMode=no"]
+        var parts = ["ssh", "-o", "ConnectTimeout=5", "-o", "BatchMode=no"] + fileOperationKeepAlive
         appendCommonOptions(for: profile, portOption: "-p", to: &parts)
         return parts.joined(separator: " ")
     }
