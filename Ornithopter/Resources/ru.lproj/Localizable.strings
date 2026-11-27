@@ -304,3 +304,4 @@
 "Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Ornithopter не может подключиться к %@, потому что доступ к локальной сети выключен. Включите его для Ornithopter в Системных настройках и подключитесь снова.";
 "Open System Settings" = "Открыть Системные настройки";
 "Local Network access is off" = "Доступ к локальной сети выключен";
+"Waiting for connection..." = "Ожидание подключения...";

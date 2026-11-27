@@ -304,3 +304,4 @@
 "Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "ローカルネットワークへのアクセスがオフになっているため、Ornithopter は %@ に接続できません。システム設定で Ornithopter のアクセスをオンにしてから、もう一度接続してください。";
 "Open System Settings" = "システム設定を開く";
 "Local Network access is off" = "ローカルネットワークへのアクセスがオフです";
+"Waiting for connection..." = "接続を待っています...";

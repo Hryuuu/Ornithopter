@@ -305,3 +305,4 @@
 "Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "로컬 네트워크 접근이 꺼져 있어 Ornithopter가 %@에 연결할 수 없습니다. 시스템 설정에서 Ornithopter의 접근을 켠 다음 다시 연결하세요.";
 "Open System Settings" = "시스템 설정 열기";
 "Local Network access is off" = "로컬 네트워크 접근이 꺼져 있음";
+"Waiting for connection..." = "연결 대기 중...";

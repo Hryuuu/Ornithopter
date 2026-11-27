@@ -36,6 +36,8 @@ nonisolated final class BuiltinSSHConnection: @unchecked Sendable {
         var onData: @MainActor ([UInt8]) -> Void
         /// The remote exit status, or 255 with a message when the connection failed.
         var onExit: @MainActor (_ status: Int32, _ message: String?) -> Void
+        /// The shell or command started on the server.
+        var onConnected: (@MainActor () -> Void)? = nil
         /// macOS Local Network privacy is holding up the connection.
         var onLocalNetwork: (@MainActor (LocalNetworkEvent) -> Void)? = nil
     }
@@ -220,6 +222,9 @@ nonisolated final class BuiltinSSHConnection: @unchecked Sendable {
             return closed ? nil : (255, "The server refused to start a session: \(lastError())")
         }
 
+        if let onConnected = callbacks.onConnected {
+            DispatchQueue.main.async { MainActor.assumeIsolated { onConnected() } }
+        }
         libssh2_session_set_blocking(session, 0)
         libssh2_keepalive_config(session, 1, 30)
         return pump(session: session, channel: channel, socket: descriptor)

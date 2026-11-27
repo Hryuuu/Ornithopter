@@ -304,3 +304,4 @@
 "Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Ornithopter kann %@ nicht erreichen, weil der Zugriff auf das lokale Netzwerk deaktiviert ist. Aktivieren Sie ihn für Ornithopter in den Systemeinstellungen und stellen Sie die Verbindung erneut her.";
 "Open System Settings" = "Systemeinstellungen öffnen";
 "Local Network access is off" = "Zugriff auf lokales Netzwerk ist deaktiviert";
+"Waiting for connection..." = "Warten auf Verbindung...";

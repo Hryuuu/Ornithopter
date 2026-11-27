@@ -304,3 +304,4 @@
 "Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Ornithopter เชื่อมต่อ %@ ไม่ได้เนื่องจากการเข้าถึงเครือข่ายเฉพาะที่ปิดอยู่ เปิดให้ Ornithopter ในการตั้งค่าระบบ แล้วเชื่อมต่ออีกครั้ง";
 "Open System Settings" = "เปิดการตั้งค่าระบบ";
 "Local Network access is off" = "การเข้าถึงเครือข่ายเฉพาะที่ปิดอยู่";
+"Waiting for connection..." = "กำลังรอการเชื่อมต่อ...";

@@ -318,7 +318,12 @@ final class RemoteFileStore: ObservableObject {
     private var linksNeedingResolution: Set<String> = []
     private var activeLinkProbes = 0
     private var linkGeneration = UUID()
-    @Published private(set) var status = NSLocalizedString("Not loaded", comment: "")
+    /// Whether the current folder has been listed or is being listed.
+    private var hasRequestedListing = false
+    /// Whether the last listing of the current folder failed.
+    private var lastLoadFailed = false
+    /// The first listing waits for a terminal session to reach the server.
+    @Published private(set) var status = NSLocalizedString("Waiting for connection...", comment: "File explorer status before the terminal connects")
     @Published private(set) var transferPercent: Double?
 
     static let acceptedDropTypes: [UTType] = [.item, .fileURL]
@@ -427,6 +432,7 @@ final class RemoteFileStore: ObservableObject {
     }
 
     private func load(path: String, updateCurrentPath: Bool, resetTree: Bool) {
+        hasRequestedListing = true
         status = Self.localized("Loading...")
         listingRequests.invalidateAll()
         loadingPaths.removeAll()
@@ -457,18 +463,21 @@ final class RemoteFileStore: ObservableObject {
                     self.status = visibleCount == 0
                         ? Self.localized("Empty folder")
                         : Self.localizedFormat("%d items", visibleCount)
+                    self.lastLoadFailed = false
                 case .failure(let error):
                     self.status = "\(path): \(error.localizedDescription)"
+                    self.lastLoadFailed = true
                 }
             }
         }
     }
 
-    func refreshAfterDelay(seconds: UInt64) async {
-        try? await Task.sleep(nanoseconds: seconds * 1_000_000_000)
-        if items.isEmpty {
-            refreshPreservingTree()
-        }
+    /// A terminal session reached the server, so host key checks and Local
+    /// Network access are settled. List the folder for the first time, or
+    /// again after a listing failed.
+    func terminalConnected() {
+        guard !hasRequestedListing || lastLoadFailed else { return }
+        refresh()
     }
 
     func open(_ item: RemoteFileItem) {
@@ -3130,6 +3139,8 @@ struct RemoteFolderBrowser: View {
     @StateObject private var store: RemoteFileStore
     @AppStorage("supportedTextFilePatterns") private var supportedTextFilePatterns = AppPreferenceDefaults.supportedTextFilePatterns
     let availableProfiles: [ServerProfile]
+    /// Goes up each time a terminal session in the window reaches the server.
+    let connectionCount: Int
     let collapseAction: () -> Void
     let editAction: (RemoteFileItem) -> Void
 
@@ -3137,11 +3148,13 @@ struct RemoteFolderBrowser: View {
         profile: ServerProfile,
         availableProfiles: [ServerProfile] = [],
         sessionPassword: String? = nil,
+        connectionCount: Int = 0,
         collapseAction: @escaping () -> Void,
         editAction: @escaping (RemoteFileItem) -> Void = { _ in }
     ) {
         _store = StateObject(wrappedValue: RemoteFileStore(profile: profile, sessionPassword: sessionPassword))
         self.availableProfiles = availableProfiles
+        self.connectionCount = connectionCount
         self.collapseAction = collapseAction
         self.editAction = editAction
     }
@@ -3191,9 +3204,11 @@ struct RemoteFolderBrowser: View {
         }
         .frame(minWidth: 180)
         .task {
-            store.refresh()
-            await store.refreshAfterDelay(seconds: 3)
-            await store.refreshAfterDelay(seconds: 7)
+            // Shown after a terminal session already connected.
+            if connectionCount > 0 { store.terminalConnected() }
+        }
+        .onChange(of: connectionCount) {
+            store.terminalConnected()
         }
     }
 }

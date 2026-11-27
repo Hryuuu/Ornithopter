@@ -29,6 +29,7 @@ final class TerminalSessionRuntime {
     private var onNormalExit: (() -> Void)?
     private var onUnexpectedExit: ((Int32) -> Void)?
     private var onTitleChanged: ((String) -> Void)?
+    private var onConnected: (() -> Void)?
 
     init() {
     #if canImport(SwiftTerm)
@@ -93,12 +94,14 @@ final class TerminalSessionRuntime {
         onRunningChanged: @escaping (Bool) -> Void,
         onNormalExit: @escaping () -> Void,
         onUnexpectedExit: @escaping (Int32) -> Void,
-        onTitleChanged: @escaping (String) -> Void
+        onTitleChanged: @escaping (String) -> Void,
+        onConnected: (() -> Void)?
     ) {
         self.onRunningChanged = onRunningChanged
         self.onNormalExit = onNormalExit
         self.onUnexpectedExit = onUnexpectedExit
         self.onTitleChanged = onTitleChanged
+        self.onConnected = onConnected
     }
 
     fileprivate func startIfNeeded(
@@ -179,6 +182,10 @@ final class TerminalSessionRuntime {
                     }
                     self.stopConnection()
                     self.processTerminated(exitCode: status)
+                },
+                onConnected: { [weak self] in
+                    guard let self, self.generation == generation, !self.isClosed else { return }
+                    self.onConnected?()
                 },
                 onLocalNetwork: { [weak self, weak terminalView] event in
                     guard let self, self.generation == generation, !self.isClosed else { return }
@@ -483,6 +490,8 @@ struct TerminalTextView: NSViewRepresentable {
     let onNormalExit: () -> Void
     let onUnexpectedExit: (Int32) -> Void
     let onTitleChanged: (String) -> Void
+    /// The session reached the server's shell.
+    var onConnected: (() -> Void)? = nil
     var onFocus: (() -> Void)? = nil
 
     func makeNSView(context: Context) -> LocalProcessTerminalView {
@@ -538,7 +547,8 @@ struct TerminalTextView: NSViewRepresentable {
             onRunningChanged: onRunningChanged,
             onNormalExit: onNormalExit,
             onUnexpectedExit: onUnexpectedExit,
-            onTitleChanged: onTitleChanged
+            onTitleChanged: onTitleChanged,
+            onConnected: onConnected
         )
         terminalView.processDelegate = runtime.processDelegate
         applyScrollingConfiguration(to: terminalView)
@@ -709,6 +719,8 @@ struct TerminalTextView: View {
     let onNormalExit: () -> Void
     let onUnexpectedExit: (Int32) -> Void
     let onTitleChanged: (String) -> Void
+    /// The session reached the server's shell.
+    var onConnected: (() -> Void)? = nil
     var onFocus: (() -> Void)? = nil
 
     var body: some View {

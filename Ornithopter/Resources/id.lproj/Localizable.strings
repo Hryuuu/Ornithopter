@@ -304,3 +304,4 @@
 "Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Ornithopter tidak dapat menjangkau %@ karena akses jaringan lokal dinonaktifkan. Aktifkan untuk Ornithopter di Pengaturan Sistem, lalu sambungkan lagi.";
 "Open System Settings" = "Buka Pengaturan Sistem";
 "Local Network access is off" = "Akses jaringan lokal nonaktif";
+"Waiting for connection..." = "Menunggu koneksi...";

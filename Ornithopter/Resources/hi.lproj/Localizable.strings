@@ -304,3 +304,4 @@
 "Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "स्थानीय नेटवर्क एक्सेस बंद होने के कारण Ornithopter %@ तक नहीं पहुँच सकता। सिस्टम सेटिंग्स में Ornithopter के लिए इसे चालू करें, फिर दोबारा कनेक्ट करें।";
 "Open System Settings" = "सिस्टम सेटिंग्स खोलें";
 "Local Network access is off" = "स्थानीय नेटवर्क एक्सेस बंद है";
+"Waiting for connection..." = "कनेक्शन की प्रतीक्षा हो रही है...";

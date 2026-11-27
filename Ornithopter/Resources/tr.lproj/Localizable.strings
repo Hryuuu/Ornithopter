@@ -304,3 +304,4 @@
 "Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Yerel ağ erişimi kapalı olduğu için Ornithopter %@ adresine ulaşamıyor. Sistem Ayarları’nda Ornithopter için erişimi açın ve yeniden bağlanın.";
 "Open System Settings" = "Sistem Ayarları’nı Aç";
 "Local Network access is off" = "Yerel ağ erişimi kapalı";
+"Waiting for connection..." = "Bağlantı bekleniyor...";

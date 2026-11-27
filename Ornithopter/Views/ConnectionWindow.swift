@@ -332,6 +332,8 @@ struct ConnectionWindowView: View {
     @State private var terminalLayout: TerminalLayout
     @State private var activePaneID: TerminalPane.ID?
     @State private var dropErrorMessage: String?
+    /// Goes up each time a terminal session in this window reaches the server.
+    @State private var connectionCount = 0
 
     fileprivate init(windowID: UUID, profile: ServerProfile, sessionPassword: String?, initialSession: TerminalSession? = nil) {
         self.windowID = windowID
@@ -351,6 +353,7 @@ struct ConnectionWindowView: View {
                         profile: profile,
                         availableProfiles: profileStore.profiles,
                         sessionPassword: sessionPassword,
+                        connectionCount: connectionCount,
                         collapseAction: { isExplorerVisible = false },
                         editAction: { item in openRemoteItemInTerminal(item) }
                     )
@@ -404,7 +407,8 @@ struct ConnectionWindowView: View {
                         scheduleNormalExitClose: scheduleNormalExitClose,
                         reconnectSession: reconnectSession,
                         updateSessionTitle: updateSessionTitle,
-                        showDropError: showDropError
+                        showDropError: showDropError,
+                        sessionConnected: { connectionCount += 1 }
                     )
                 )
                 .frame(minWidth: 620)
@@ -1019,6 +1023,7 @@ private struct TerminalLayoutActions {
     let reconnectSession: (TerminalSession.ID, TerminalPane.ID) -> Void
     let updateSessionTitle: (TerminalSession.ID, TerminalPane.ID, String) -> Void
     let showDropError: (String) -> Void
+    let sessionConnected: () -> Void
 }
 
 private struct TerminalDragContext {
@@ -1367,6 +1372,7 @@ private struct TerminalPaneView: View {
                             onTitleChanged: { title in
                                 SSHSessionWindowManager.updateTerminalSessionTitle(session.id, title: title)
                             },
+                            onConnected: actions.sessionConnected,
                             onFocus: {
                                 actions.activatePane(pane.id)
                             }

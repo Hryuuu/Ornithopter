@@ -304,3 +304,4 @@
 "Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "由于本地网络访问已关闭，Ornithopter 无法连接到 %@。请在“系统设置”中为 Ornithopter 打开此权限，然后重新连接。";
 "Open System Settings" = "打开“系统设置”";
 "Local Network access is off" = "本地网络访问已关闭";
+"Waiting for connection..." = "正在等待连接...";

@@ -304,3 +304,4 @@
 "Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Ornithopter không thể kết nối tới %@ vì quyền truy cập mạng cục bộ đang tắt. Hãy bật quyền này cho Ornithopter trong Cài đặt hệ thống, sau đó kết nối lại.";
 "Open System Settings" = "Mở Cài đặt hệ thống";
 "Local Network access is off" = "Quyền truy cập mạng cục bộ đang tắt";
+"Waiting for connection..." = "Đang chờ kết nối...";
