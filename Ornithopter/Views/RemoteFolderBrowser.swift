@@ -1905,6 +1905,7 @@ final class RemoteFileStore: ObservableObject {
                 profile: profile,
                 password: password,
                 fallbackMessage: "Rsync download failed",
+                inPlace: true,
                 progress: progress
             )
 
@@ -1927,6 +1928,7 @@ final class RemoteFileStore: ObservableObject {
             profile: profile,
             password: password,
             fallbackMessage: "Rsync download failed",
+            inPlace: true,
             progress: progress
         )
     }
@@ -1953,6 +1955,7 @@ final class RemoteFileStore: ObservableObject {
             profile: profile,
             password: password,
             fallbackMessage: "Rsync download failed",
+            inPlace: true,
             progress: progress
         )
     }
@@ -1968,6 +1971,7 @@ final class RemoteFileStore: ObservableObject {
         profile: ServerProfile,
         password: String?,
         fallbackMessage: String,
+        inPlace: Bool = false,
         progress: (@Sendable (RemoteTransferProgress) -> Void)?
     ) -> Result<Void, RemoteFileError> {
         let parser = RsyncProgressParser()
@@ -1979,6 +1983,12 @@ final class RemoteFileStore: ObservableObject {
             "-e",
             SSHCommandBuilder.rsyncRemoteShell(for: profile, allowPassword: password != nil)
         ]
+        // Write straight to the final name. Without this rsync writes a
+        // ".name.XXXXXX" temp file first, and on an SMB share macOS gives that
+        // dot file the hidden attribute, which can survive the rename.
+        if inPlace {
+            arguments.insert("--inplace", at: 2)
+        }
         arguments.append(contentsOf: sources)
         arguments.append(destination)
 
