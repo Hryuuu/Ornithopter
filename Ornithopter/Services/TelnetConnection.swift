@@ -226,7 +226,8 @@ nonisolated final class TelnetConnection: DirectConnection, @unchecked Sendable 
     private var isReady = false
     private var isClosed = false
     private var serverEchoes = false
-    private var isWaitingForLocalNetwork = false
+    private var checkedLocalNetwork = false
+    private var isCheckingLocalNetwork = false
 
     private init(connection: NWConnection, settings: TelnetSettings, columns: Int, rows: Int, callbacks: Callbacks) {
         self.connection = connection
@@ -289,12 +290,14 @@ nonisolated final class TelnetConnection: DirectConnection, @unchecked Sendable 
                 }
                 receive()
             case .waiting(let error):
-                if LocalNetworkAccess.isDenied(connection.currentPath) {
-                    waitForLocalNetwork()
-                } else {
+                if isCheckingLocalNetwork {
+                    break
+                } else if checkedLocalNetwork {
                     // Unreachable for now; report it instead of retrying
                     // silently. The user can reconnect.
                     finish(Self.connectError(error, address: settings.address))
+                } else {
+                    checkLocalNetwork(after: error)
                 }
             case .failed(let error):
                 finish(Self.connectError(error, address: settings.address))
@@ -307,15 +310,41 @@ nonisolated final class TelnetConnection: DirectConnection, @unchecked Sendable 
         connection.start(queue: queue)
     }
 
-    /// Local Network access is off. The connection goes ready by itself if the
-    /// user allows access in the prompt; give up after a while otherwise.
-    private func waitForLocalNetwork() {
-        guard !isWaitingForLocalNetwork else { return }
-        isWaitingForLocalNetwork = true
-        queue.asyncAfter(deadline: .now() + 10) { [weak self] in
-            guard let self, !isReady, !isClosed else { return }
+    /// Local Network privacy blocks connections to the local network until
+    /// the user allows them. Waits for that, then tries once more.
+    private func checkLocalNetwork(after error: NWError) {
+        checkedLocalNetwork = true
+        isCheckingLocalNetwork = true
+        let host = settings.trimmedHost
+        let port = settings.port
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let outcome = LocalNetworkAccess.waitForAccess(
+                host: host,
+                port: port,
+                timeout: 10,
+                isCancelled: { [weak self] in
+                    guard let self else { return true }
+                    return queue.sync { self.isClosed || self.isReady }
+                },
+                onWaiting: {}
+            )
+            guard let self else { return }
+            queue.async { self.finishLocalNetworkCheck(outcome, error: error) }
+        }
+    }
+
+    /// Runs on `queue`.
+    private func finishLocalNetworkCheck(_ outcome: LocalNetworkAccess.Outcome, error: NWError) {
+        isCheckingLocalNetwork = false
+        guard !isClosed, !isReady else { return }
+        switch outcome {
+        case .reachable:
+            connection.restart()
+        case .denied:
             let reason = NSLocalizedString("Local Network access is off", comment: "Telnet connect error")
             finish(ConnectionError(message: "\(settings.address): \(reason)", localNetworkDenied: true))
+        case .unreachable:
+            finish(Self.connectError(error, address: settings.address))
         }
     }
 
