@@ -110,10 +110,126 @@ private enum AboutPanel {
     OpenSSL (Apache License 2.0)
     Copyright (c) 1998-2026 The OpenSSL Project Authors
     Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+    Terminal color schemes (MIT License, same terms as SwiftTerm above)
+    Solarized: Copyright (c) 2011 Ethan Schoonover
+    Dracula: Copyright (c) 2023 Dracula Theme
+    Nord: Copyright (c) 2016-present Sven Greb
+    Gruvbox: by morhetz (MIT/X11)
+    One Dark: Copyright (c) 2016 GitHub Inc.; onedark.vim Copyright (c) 2015 Joshua Dick
     """
 }
 
 private struct OrnithopterSettingsView: View {
+    var body: some View {
+        TabView {
+            TerminalThemeSettingsView()
+                .tabItem { Label("Theme", systemImage: "paintpalette") }
+
+            GeneralSettingsView()
+                .tabItem { Label("General", systemImage: "gearshape") }
+
+            EditingSettingsView()
+                .tabItem { Label("Editing", systemImage: "square.and.pencil") }
+
+            AdvancedSettingsView()
+                .tabItem { Label("Advanced", systemImage: "gearshape.2") }
+        }
+    }
+}
+
+/// Every settings tab uses this width so the window keeps its size when
+/// switching tabs; only the height follows the content.
+enum SettingsLayout {
+    static let width: CGFloat = 720
+}
+
+private struct GeneralSettingsView: View {
+    @AppStorage("defaultIdentityFile") private var defaultIdentityFile = AppPreferenceDefaults.defaultIdentityFile
+    @AppStorage("autoCloseTerminalTabOnNormalExit") private var autoCloseTerminalTabOnNormalExit = AppPreferenceDefaults.autoCloseTerminalTabOnNormalExit
+
+    var body: some View {
+        Form {
+            Section("Terminal") {
+                Toggle("Close terminal tabs after normal exit", isOn: $autoCloseTerminalTabOnNormalExit)
+            }
+
+            Section {
+                LabeledContent("Default SSH private key file") {
+                    HStack(spacing: 8) {
+                        TextField("Default SSH private key file", text: $defaultIdentityFile)
+                            .labelsHidden()
+                            .textFieldStyle(.roundedBorder)
+                            .font(.system(.body, design: .monospaced))
+
+                        Button("Choose...") {
+                            chooseIdentityFile()
+                        }
+                    }
+                }
+            } header: {
+                Text("New server defaults")
+            } footer: {
+                SettingsFooter("Used as the default SSH private key file path when creating a new server.")
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: SettingsLayout.width, height: 250)
+    }
+
+    private func chooseIdentityFile() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.showsHiddenFiles = true
+        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".ssh", isDirectory: true)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        defaultIdentityFile = (url.path as NSString).abbreviatingWithTildeInPath
+    }
+}
+
+private struct EditingSettingsView: View {
+    @AppStorage("defaultTextEditor") private var defaultTextEditor = AppPreferenceDefaults.textEditor
+    @AppStorage("customTextEditor") private var customTextEditor = AppPreferenceDefaults.customTextEditor
+    @AppStorage("supportedTextFilePatterns") private var supportedTextFilePatterns = AppPreferenceDefaults.supportedTextFilePatterns
+
+    var body: some View {
+        Form {
+            Section("Editing") {
+                Picker("Default text editor", selection: $defaultTextEditor) {
+                    Text(verbatim: "vi").tag("vi")
+                    Text(verbatim: "vim").tag("vim")
+                    Text(verbatim: "nano").tag("nano")
+                    Text(verbatim: "emacs").tag("emacs")
+                    Text(verbatim: "micro").tag("micro")
+                    Divider()
+                    Text("Custom...").tag("custom")
+                }
+
+                if defaultTextEditor == "custom" {
+                    TextField("Editor command", text: $customTextEditor)
+                        .font(.system(.body, design: .monospaced))
+                }
+            }
+
+            Section {
+                TextEditor(text: $supportedTextFilePatterns)
+                    .font(.system(.body, design: .monospaced))
+                    .scrollContentBackground(.hidden)
+                    .frame(height: 110)
+            } header: {
+                Text("Supported file formats")
+            } footer: {
+                SettingsFooter("Use comma-separated patterns, such as *.txt, *.md, *.py.")
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: SettingsLayout.width, height: defaultTextEditor == "custom" ? 390 : 350)
+    }
+}
+
+private struct AdvancedSettingsView: View {
     @AppStorage("defaultTextEditor") private var defaultTextEditor = AppPreferenceDefaults.textEditor
     @AppStorage("customTextEditor") private var customTextEditor = AppPreferenceDefaults.customTextEditor
     @AppStorage("defaultIdentityFile") private var defaultIdentityFile = AppPreferenceDefaults.defaultIdentityFile
@@ -121,129 +237,55 @@ private struct OrnithopterSettingsView: View {
     @AppStorage("supportedTextFilePatterns") private var supportedTextFilePatterns = AppPreferenceDefaults.supportedTextFilePatterns
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            GroupBox {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .center, spacing: 12) {
-                        Text("Default text editor")
-
-                        Spacer()
-
-                        Picker("", selection: $defaultTextEditor) {
-                            Text("vi").tag("vi")
-                            Text("vim").tag("vim")
-                            Text("nano").tag("nano")
-                            Text("emacs").tag("emacs")
-                            Text("micro").tag("micro")
-                            Text("Custom...").tag("custom")
-                        }
-                        .pickerStyle(.menu)
-                        .labelsHidden()
-                        .frame(width: 220, alignment: .trailing)
+        Form {
+            Section("Security") {
+                LabeledContent {
+                    Button(role: .destructive) {
+                        removeAllSavedPasswords()
+                    } label: {
+                        Label("Remove All Saved Passwords", systemImage: "trash")
                     }
-
-                    if defaultTextEditor == "custom" {
-                        TextField("Editor command", text: $customTextEditor)
-                            .textFieldStyle(.roundedBorder)
-                            .font(.system(.body, design: .monospaced))
-                    }
-
-                    Divider()
-
-                    Text("Supported file formats")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-
-                    TextEditor(text: $supportedTextFilePatterns)
-                        .font(.system(.body, design: .monospaced))
-                        .frame(minHeight: 120)
-                        .scrollContentBackground(.hidden)
-                        .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
-
-                    Text("Use comma-separated patterns, such as *.txt, *.md, *.py.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(4)
-            } label: {
-                Text("Editing")
-            }
-
-            GroupBox {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Default SSH private key file")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-
-                    TextField("", text: $defaultIdentityFile)
-                        .textFieldStyle(.roundedBorder)
-                        .font(.system(.body, design: .monospaced))
-
-                    Text("Used as the default SSH private key file path when creating a new server.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(4)
-            } label: {
-                Text("New server defaults")
-            }
-
-            GroupBox {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Remove every SSH password Ornithopter has stored in macOS Keychain.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
-                    HStack {
-                        Spacer()
-
-                        Button(role: .destructive) {
-                            removeAllSavedPasswords()
-                        } label: {
-                            Label("Remove All Saved Passwords", systemImage: "trash")
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.red)
-                    }
-                }
-                .padding(4)
-            } label: {
-                Text("Security")
-            }
-
-            GroupBox {
-                SettingsSwitchRow(
-                    title: "Close terminal tabs after normal exit",
-                    isOn: $autoCloseTerminalTabOnNormalExit
-                )
-                    .padding(4)
-            } label: {
-                Text("Terminal")
-            }
-
-            HStack {
-                Spacer()
-
-                Button(role: .destructive) {
-                    resetSettings()
                 } label: {
-                    Label("Reset Settings", systemImage: "arrow.counterclockwise")
+                    Text("Saved Passwords")
+                    Text("Remove every SSH password Ornithopter has stored in macOS Keychain.")
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.red)
+            }
+
+            Section("Reset") {
+                LabeledContent {
+                    Button(role: .destructive) {
+                        confirmReset()
+                    } label: {
+                        Label("Reset Settings...", systemImage: "arrow.counterclockwise")
+                    }
+                } label: {
+                    Text("All Settings")
+                    Text("Restore every setting in this window to its default, including the theme.")
+                }
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 20)
-        .frame(width: 500)
+        .formStyle(.grouped)
+        .frame(width: SettingsLayout.width, height: 250)
     }
 
-    private func resetSettings() {
+    private func confirmReset() {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = NSLocalizedString("Reset settings?", comment: "Reset settings confirmation title")
+        alert.informativeText = NSLocalizedString(
+            "Every setting returns to its default and the Ornithopter Dark theme is selected. Custom themes are deleted. Saved servers and passwords are not changed.",
+            comment: "Reset settings confirmation message"
+        )
+        alert.addButton(withTitle: NSLocalizedString("Reset Settings", comment: "Reset settings button"))
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "Cancel button"))
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
         defaultTextEditor = AppPreferenceDefaults.textEditor
         customTextEditor = AppPreferenceDefaults.customTextEditor
         defaultIdentityFile = AppPreferenceDefaults.defaultIdentityFile
         autoCloseTerminalTabOnNormalExit = AppPreferenceDefaults.autoCloseTerminalTabOnNormalExit
         supportedTextFilePatterns = AppPreferenceDefaults.supportedTextFilePatterns
+        TerminalThemeStore.shared.resetToDefaults()
     }
 
     private func removeAllSavedPasswords() {
@@ -278,21 +320,17 @@ private struct OrnithopterSettingsView: View {
     }
 }
 
-private struct SettingsSwitchRow: View {
-    let title: LocalizedStringKey
-    @Binding var isOn: Bool
+private struct SettingsFooter: View {
+    let text: LocalizedStringKey
+
+    init(_ text: LocalizedStringKey) {
+        self.text = text
+    }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Text(title)
-
-            Spacer()
-
-            Toggle("", isOn: $isOn)
-                .toggleStyle(.switch)
-                .controlSize(.small)
-                .labelsHidden()
-        }
-        .frame(minHeight: 24)
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -361,12 +361,9 @@ private struct DirectTerminalRepresentable: NSViewRepresentable {
     }
 
     func makeNSView(context: Context) -> TerminalView {
-        // Same look as the SSH terminal.
+        // Same theme as the SSH terminal.
         let view = TerminalView(frame: .zero)
-        view.nativeBackgroundColor = NSColor(calibratedWhite: 0.03, alpha: 1)
-        view.nativeForegroundColor = NSColor(calibratedWhite: 0.88, alpha: 1)
-        view.caretColor = NSColor(calibratedRed: 0.65, green: 0.95, blue: 0.62, alpha: 1)
-        view.font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        TerminalThemeStore.shared.attach(view)
         view.changeScrollback(20_000)
         view.terminalDelegate = context.coordinator
         session.terminalView = view

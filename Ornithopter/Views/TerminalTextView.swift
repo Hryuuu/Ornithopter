@@ -559,10 +559,7 @@ struct TerminalTextView: NSViewRepresentable {
     private func makeTerminalView() -> LocalProcessTerminalView {
         let terminalView = OrnithopterTerminalView(frame: .zero)
         terminalView.processDelegate = runtime.processDelegate
-        terminalView.nativeBackgroundColor = NSColor(calibratedWhite: 0.03, alpha: 1)
-        terminalView.nativeForegroundColor = NSColor(calibratedWhite: 0.88, alpha: 1)
-        terminalView.caretColor = NSColor(calibratedRed: 0.65, green: 0.95, blue: 0.62, alpha: 1)
-        terminalView.font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        TerminalThemeStore.shared.attach(terminalView)
         terminalView.backspaceSendsControlH = false
         applyScrollingConfiguration(to: terminalView)
         terminalView.getTerminal().registerOscHandler(code: 3008) { _ in }
