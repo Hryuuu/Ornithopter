@@ -300,3 +300,7 @@
 "Host Key Changed" = "Ana bilgisayar anahtarı değişti";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@ anahtarı ~/.ssh/known_hosts dosyasında kayıtlı anahtarla eşleşmiyor. Sunucu yeniden kurulmuş olabilir veya biri bağlantıyı dinliyor olabilir. Bağlanmak için eski anahtarı known_hosts dosyasından kaldırın.";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "%@ kimliği doğrulanamıyor.\n\n%@ anahtar parmak izi:\n%@\n\nGüvenirseniz anahtar ~/.ssh/known_hosts dosyasına kaydedilir.";
+"Local Network Access Is Off" = "Yerel Ağ Erişimi Kapalı";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Yerel ağ erişimi kapalı olduğu için Ornithopter %@ adresine ulaşamıyor. Sistem Ayarları’nda Ornithopter için erişimi açın ve yeniden bağlanın.";
+"Open System Settings" = "Sistem Ayarları’nı Aç";
+"Local Network access is off" = "Yerel ağ erişimi kapalı";

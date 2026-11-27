@@ -12,6 +12,7 @@ xcrun swiftc -swift-version 5 -default-isolation MainActor -parse-as-library \
     Ornithopter/Models/TelnetSettings.swift \
     Ornithopter/Services/SerialPort.swift \
     Ornithopter/Services/TelnetConnection.swift \
+    Ornithopter/Services/LocalNetworkAccess.swift \
     Ornithopter/Views/DirectTerminalWindow.swift \
     Tests/TelnetRegressionTests.swift -o "$test_build_dir/regressions"
 "$test_build_dir/regressions" | tee "$test_build_dir/result.txt"

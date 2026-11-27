@@ -300,3 +300,7 @@
 "Host Key Changed" = "تغيّر مفتاح المضيف";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "مفتاح %@ لا يطابق المفتاح المحفوظ في ~/.ssh/known_hosts. ربما أُعيد تثبيت الخادم، أو ربما يعترض أحدهم الاتصال. لإجراء الاتصال، أزل المفتاح القديم من known_hosts.";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "تعذر التحقق من أصالة %@.\n\nبصمة مفتاح %@:\n%@\n\nعند الوثوق به، سيُحفظ المفتاح في ~/.ssh/known_hosts.";
+"Local Network Access Is Off" = "الوصول إلى الشبكة المحلية متوقف";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "لا يمكن لـ Ornithopter الوصول إلى %@ لأن الوصول إلى الشبكة المحلية متوقف. شغّله لـ Ornithopter في إعدادات النظام، ثم اتصل مرة أخرى.";
+"Open System Settings" = "فتح إعدادات النظام";
+"Local Network access is off" = "الوصول إلى الشبكة المحلية متوقف";

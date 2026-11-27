@@ -300,3 +300,7 @@
 "Host Key Changed" = "Clé d’hôte modifiée";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "La clé de %@ ne correspond pas à celle enregistrée dans ~/.ssh/known_hosts. Le serveur a peut-être été réinstallé, ou quelqu’un intercepte peut-être la connexion. Supprimez l’ancienne clé de known_hosts pour vous connecter.";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "L’authenticité de %@ ne peut pas être établie.\n\nEmpreinte de la clé %@ :\n%@\n\nSi vous lui faites confiance, la clé sera enregistrée dans ~/.ssh/known_hosts.";
+"Local Network Access Is Off" = "L’accès au réseau local est désactivé";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Ornithopter ne peut pas joindre %@ car l’accès au réseau local est désactivé. Activez-le pour Ornithopter dans Réglages Système, puis reconnectez-vous.";
+"Open System Settings" = "Ouvrir Réglages Système";
+"Local Network access is off" = "L’accès au réseau local est désactivé";

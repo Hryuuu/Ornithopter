@@ -300,3 +300,7 @@
 "Host Key Changed" = "Hostsleutel gewijzigd";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "De sleutel van %@ komt niet overeen met de sleutel in ~/.ssh/known_hosts. De server is mogelijk opnieuw geïnstalleerd, of iemand onderschept de verbinding. Verwijder de oude sleutel uit known_hosts om verbinding te maken.";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "De echtheid van %@ kan niet worden vastgesteld.\n\nVingerafdruk van %@-sleutel:\n%@\n\nAls je deze vertrouwt, wordt de sleutel bewaard in ~/.ssh/known_hosts.";
+"Local Network Access Is Off" = "Toegang tot lokaal netwerk staat uit";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Ornithopter kan %@ niet bereiken omdat toegang tot het lokale netwerk uit staat. Zet deze aan voor Ornithopter in Systeeminstellingen en maak opnieuw verbinding.";
+"Open System Settings" = "Open Systeeminstellingen";
+"Local Network access is off" = "Toegang tot lokaal netwerk staat uit";

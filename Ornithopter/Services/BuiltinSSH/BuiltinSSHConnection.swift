@@ -36,6 +36,15 @@ nonisolated final class BuiltinSSHConnection: @unchecked Sendable {
         var onData: @MainActor ([UInt8]) -> Void
         /// The remote exit status, or 255 with a message when the connection failed.
         var onExit: @MainActor (_ status: Int32, _ message: String?) -> Void
+        /// macOS Local Network privacy is holding up the connection.
+        var onLocalNetwork: (@MainActor (LocalNetworkEvent) -> Void)? = nil
+    }
+
+    enum LocalNetworkEvent {
+        /// Access is off for now; the connection waits for the user to allow it.
+        case waiting
+        /// Access stayed off and the connection failed.
+        case denied
     }
 
     private let options: Options
@@ -121,9 +130,38 @@ nonisolated final class BuiltinSSHConnection: @unchecked Sendable {
     /// Returns the exit to report, or nil when the session was closed locally.
     private func connectAndRun() -> (Int32, String?)? {
         let descriptor: Int32
-        switch Self.connectSocket(host: options.host, port: options.port) {
-        case .success(let value): descriptor = value
-        case .failure(let error): return closed ? nil : (255, error.message)
+        var checkedLocalNetwork = false
+        connecting: while true {
+            switch Self.connectSocket(host: options.host, port: options.port) {
+            case .success(let value):
+                descriptor = value
+                break connecting
+            case .failure(let error):
+                if closed { return nil }
+                // Local Network privacy makes connections to the local
+                // network fail this way until the user allows access.
+                guard [EHOSTUNREACH, ENETUNREACH].contains(error.code), !checkedLocalNetwork else {
+                    return (255, error.message)
+                }
+                checkedLocalNetwork = true
+                let outcome = LocalNetworkAccess.waitForAccess(
+                    host: options.host,
+                    port: options.port,
+                    timeout: 10,
+                    isCancelled: { closed },
+                    onWaiting: { notifyLocalNetwork(.waiting) }
+                )
+                switch outcome {
+                case .reachable:
+                    continue connecting
+                case .denied:
+                    if closed { return nil }
+                    notifyLocalNetwork(.denied)
+                    return (255, error.message)
+                case .unreachable:
+                    return closed ? nil : (255, error.message)
+                }
+            }
         }
         lock.withLock { socketDescriptor = descriptor }
         if closed { return nil }
@@ -489,8 +527,17 @@ nonisolated final class BuiltinSSHConnection: @unchecked Sendable {
         }
     }
 
+    private func notifyLocalNetwork(_ event: LocalNetworkEvent) {
+        guard let onLocalNetwork = callbacks.onLocalNetwork else { return }
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { onLocalNetwork(event) }
+        }
+    }
+
     struct ConnectError: Error {
         let message: String
+        /// The errno of the last connection attempt, or 0.
+        var code: Int32 = 0
     }
 
     private static func connectSocket(host: String, port: Int) -> Result<Int32, ConnectError> {
@@ -541,7 +588,7 @@ nonisolated final class BuiltinSSHConnection: @unchecked Sendable {
             Darwin.close(descriptor)
         }
 
-        return .failure(ConnectError(message: "ssh: connect to host \(host) port \(port): \(String(cString: strerror(lastError)))"))
+        return .failure(ConnectError(message: "ssh: connect to host \(host) port \(port): \(String(cString: strerror(lastError)))", code: lastError))
     }
 }
 

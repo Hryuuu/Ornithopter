@@ -300,3 +300,7 @@
 "Host Key Changed" = "主机密钥已更改";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@ 的密钥与 ~/.ssh/known_hosts 中保存的密钥不一致。服务器可能已重新安装，或有人可能正在拦截连接。要连接，请从 known_hosts 中删除旧密钥。";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "无法确认 %@ 的真实性。\n\n%@ 密钥指纹：\n%@\n\n信任后，密钥将保存到 ~/.ssh/known_hosts。";
+"Local Network Access Is Off" = "本地网络访问已关闭";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "由于本地网络访问已关闭，Ornithopter 无法连接到 %@。请在“系统设置”中为 Ornithopter 打开此权限，然后重新连接。";
+"Open System Settings" = "打开“系统设置”";
+"Local Network access is off" = "本地网络访问已关闭";

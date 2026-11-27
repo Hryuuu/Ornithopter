@@ -256,6 +256,10 @@ final class DirectTerminalSession: ObservableObject {
         guard generation == self.generation else { return }
         connection = nil
         state = .disconnected(error?.localizedDescription)
+        if (error as? TelnetConnection.ConnectionError)?.localNetworkDenied == true {
+            let host = profile.telnet.trimmedHost
+            DispatchQueue.main.async { LocalNetworkAccess.showDeniedAlert(host: host) }
+        }
     }
 
     private func output(_ bytes: [UInt8]) {

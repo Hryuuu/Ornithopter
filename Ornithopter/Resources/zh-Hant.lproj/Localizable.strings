@@ -300,3 +300,7 @@
 "Host Key Changed" = "主機金鑰已變更";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@ 的金鑰與 ~/.ssh/known_hosts 中儲存的金鑰不符。伺服器可能已重新安裝，或有人可能正在攔截連線。若要連線，請從 known_hosts 刪除舊金鑰。";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "無法確認 %@ 的真實性。\n\n%@ 金鑰指紋：\n%@\n\n信任後，金鑰會儲存到 ~/.ssh/known_hosts。";
+"Local Network Access Is Off" = "區域網路取用權限已關閉";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "由於區域網路取用權限已關閉，Ornithopter 無法連線到 %@。請在「系統設定」中為 Ornithopter 開啟此權限，然後重新連線。";
+"Open System Settings" = "打開「系統設定」";
+"Local Network access is off" = "區域網路取用權限已關閉";

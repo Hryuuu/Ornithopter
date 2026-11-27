@@ -300,3 +300,7 @@
 "Host Key Changed" = "Khóa máy chủ đã thay đổi";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "Khóa của %@ không khớp với khóa đã lưu trong ~/.ssh/known_hosts. Máy chủ có thể đã được cài lại, hoặc ai đó có thể đang chặn kết nối. Hãy xóa khóa cũ khỏi known_hosts để kết nối.";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "Không thể xác nhận tính xác thực của %@.\n\nDấu vân tay khóa %@:\n%@\n\nNếu tin cậy, khóa sẽ được lưu vào ~/.ssh/known_hosts.";
+"Local Network Access Is Off" = "Quyền truy cập mạng cục bộ đang tắt";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Ornithopter không thể kết nối tới %@ vì quyền truy cập mạng cục bộ đang tắt. Hãy bật quyền này cho Ornithopter trong Cài đặt hệ thống, sau đó kết nối lại.";
+"Open System Settings" = "Mở Cài đặt hệ thống";
+"Local Network access is off" = "Quyền truy cập mạng cục bộ đang tắt";

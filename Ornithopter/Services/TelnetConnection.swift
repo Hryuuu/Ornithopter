@@ -206,6 +206,8 @@ nonisolated struct TelnetNegotiator {
 nonisolated final class TelnetConnection: DirectConnection, @unchecked Sendable {
     struct ConnectionError: LocalizedError {
         let message: String
+        /// macOS Local Network privacy blocked the connection.
+        var localNetworkDenied = false
         var errorDescription: String? { message }
     }
 
@@ -224,6 +226,7 @@ nonisolated final class TelnetConnection: DirectConnection, @unchecked Sendable 
     private var isReady = false
     private var isClosed = false
     private var serverEchoes = false
+    private var isWaitingForLocalNetwork = false
 
     private init(connection: NWConnection, settings: TelnetSettings, columns: Int, rows: Int, callbacks: Callbacks) {
         self.connection = connection
@@ -285,9 +288,15 @@ nonisolated final class TelnetConnection: DirectConnection, @unchecked Sendable 
                     send(negotiator.initialRequests())
                 }
                 receive()
-            case .waiting(let error), .failed(let error):
-                // .waiting means unreachable for now; report it instead of
-                // retrying silently. The user can reconnect.
+            case .waiting(let error):
+                if LocalNetworkAccess.isDenied(connection.currentPath) {
+                    waitForLocalNetwork()
+                } else {
+                    // Unreachable for now; report it instead of retrying
+                    // silently. The user can reconnect.
+                    finish(Self.connectError(error, address: settings.address))
+                }
+            case .failed(let error):
                 finish(Self.connectError(error, address: settings.address))
             case .cancelled:
                 finish(nil)
@@ -296,6 +305,18 @@ nonisolated final class TelnetConnection: DirectConnection, @unchecked Sendable 
             }
         }
         connection.start(queue: queue)
+    }
+
+    /// Local Network access is off. The connection goes ready by itself if the
+    /// user allows access in the prompt; give up after a while otherwise.
+    private func waitForLocalNetwork() {
+        guard !isWaitingForLocalNetwork else { return }
+        isWaitingForLocalNetwork = true
+        queue.asyncAfter(deadline: .now() + 10) { [weak self] in
+            guard let self, !isReady, !isClosed else { return }
+            let reason = NSLocalizedString("Local Network access is off", comment: "Telnet connect error")
+            finish(ConnectionError(message: "\(settings.address): \(reason)", localNetworkDenied: true))
+        }
     }
 
     private func receive() {

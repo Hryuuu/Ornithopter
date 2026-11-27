@@ -300,3 +300,7 @@
 "Host Key Changed" = "होस्ट कुंजी बदल गई";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@ की कुंजी ~/.ssh/known_hosts में सहेजी गई कुंजी से मेल नहीं खाती। हो सकता है सर्वर दोबारा इंस्टॉल किया गया हो, या कोई कनेक्शन को बीच में रोक रहा हो। कनेक्ट करने के लिए known_hosts से पुरानी कुंजी हटाएँ।";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "%@ की प्रामाणिकता की पुष्टि नहीं की जा सकती।\n\n%@ कुंजी फ़िंगरप्रिंट:\n%@\n\nविश्वास करने पर कुंजी ~/.ssh/known_hosts में सहेजी जाएगी।";
+"Local Network Access Is Off" = "स्थानीय नेटवर्क एक्सेस बंद है";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "स्थानीय नेटवर्क एक्सेस बंद होने के कारण Ornithopter %@ तक नहीं पहुँच सकता। सिस्टम सेटिंग्स में Ornithopter के लिए इसे चालू करें, फिर दोबारा कनेक्ट करें।";
+"Open System Settings" = "सिस्टम सेटिंग्स खोलें";
+"Local Network access is off" = "स्थानीय नेटवर्क एक्सेस बंद है";

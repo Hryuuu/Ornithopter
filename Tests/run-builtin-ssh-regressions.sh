@@ -66,6 +66,7 @@ xcrun swiftc -swift-version 5 -default-isolation MainActor -parse-as-library \
     Ornithopter/Services/BuiltinSSH/SSHKnownHosts.swift \
     Ornithopter/Services/BuiltinSSH/SSHPrivateKeyLoader.swift \
     Ornithopter/Services/BuiltinSSH/BuiltinSSHConnection.swift \
+    Ornithopter/Services/LocalNetworkAccess.swift \
     Ornithopter/Services/BuiltinSSH/BuiltinSSHX11.swift \
     Tests/BuiltinSSHRegressionTests.swift -o "$dir/regressions"
 

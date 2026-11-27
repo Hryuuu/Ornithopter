@@ -300,3 +300,7 @@
 "Host Key Changed" = "Ключ хоста змінився";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "Ключ %@ не збігається з ключем, збереженим у ~/.ssh/known_hosts. Можливо, сервер перевстановили або хтось перехоплює з'єднання. Щоб підключитися, видаліть старий ключ із known_hosts.";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "Не вдається підтвердити справжність %@.\n\nВідбиток ключа %@:\n%@\n\nЯкщо довіряти, ключ буде збережено в ~/.ssh/known_hosts.";
+"Local Network Access Is Off" = "Доступ до локальної мережі вимкнено";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Ornithopter не може під’єднатися до %@, бо доступ до локальної мережі вимкнено. Увімкніть його для Ornithopter у Системних параметрах і під’єднайтеся знову.";
+"Open System Settings" = "Відкрити Системні параметри";
+"Local Network access is off" = "Доступ до локальної мережі вимкнено";

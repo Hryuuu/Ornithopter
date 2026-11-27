@@ -179,6 +179,16 @@ final class TerminalSessionRuntime {
                     }
                     self.stopConnection()
                     self.processTerminated(exitCode: status)
+                },
+                onLocalNetwork: { [weak self, weak terminalView] event in
+                    guard let self, self.generation == generation, !self.isClosed else { return }
+                    switch event {
+                    case .waiting:
+                        terminalView?.feed(text: "Waiting for Local Network access...\r\n")
+                    case .denied:
+                        // After the exit message reaches the terminal.
+                        DispatchQueue.main.async { LocalNetworkAccess.showDeniedAlert(host: host) }
+                    }
                 }
             )
         )

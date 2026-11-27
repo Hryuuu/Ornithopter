@@ -300,3 +300,7 @@
 "Host Key Changed" = "ホスト鍵が変更されました";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "%@ の鍵が ~/.ssh/known_hosts に保存されている鍵と一致しません。サーバが再インストールされたか、誰かが接続を傍受している可能性があります。接続するには known_hosts から古い鍵を削除してください。";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "%@ の真正性を確認できません。\n\n%@ 鍵のフィンガープリント:\n%@\n\n信頼すると鍵が ~/.ssh/known_hosts に保存されます。";
+"Local Network Access Is Off" = "ローカルネットワークへのアクセスがオフです";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "ローカルネットワークへのアクセスがオフになっているため、Ornithopter は %@ に接続できません。システム設定で Ornithopter のアクセスをオンにしてから、もう一度接続してください。";
+"Open System Settings" = "システム設定を開く";
+"Local Network access is off" = "ローカルネットワークへのアクセスがオフです";

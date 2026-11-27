@@ -300,3 +300,7 @@
 "Host Key Changed" = "Kunci Host Berubah";
 "The key for %@ does not match the one saved in ~/.ssh/known_hosts. The server may have been reinstalled, or someone may be intercepting the connection. Remove the old key from known_hosts to connect." = "Kunci %@ tidak cocok dengan kunci yang disimpan di ~/.ssh/known_hosts. Server mungkin telah diinstal ulang, atau seseorang mungkin menyadap koneksi. Hapus kunci lama dari known_hosts untuk terhubung.";
 "The authenticity of %@ can't be established.\n\n%@ key fingerprint:\n%@\n\nTrusting it saves the key to ~/.ssh/known_hosts." = "Keaslian %@ tidak dapat dipastikan.\n\nSidik jari kunci %@:\n%@\n\nJika Anda memercayainya, kunci akan disimpan di ~/.ssh/known_hosts.";
+"Local Network Access Is Off" = "Akses Jaringan Lokal Nonaktif";
+"Ornithopter can't reach %@ because Local Network access is turned off. Turn it on for Ornithopter in System Settings, then connect again." = "Ornithopter tidak dapat menjangkau %@ karena akses jaringan lokal dinonaktifkan. Aktifkan untuk Ornithopter di Pengaturan Sistem, lalu sambungkan lagi.";
+"Open System Settings" = "Buka Pengaturan Sistem";
+"Local Network access is off" = "Akses jaringan lokal nonaktif";
